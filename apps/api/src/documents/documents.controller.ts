@@ -65,8 +65,8 @@ export class DocumentsController {
   ) {
     return this.documentsService.list(
       status,
-      page ? parseInt(page, 10) : 1,
-      pageSize ? parseInt(pageSize, 10) : 20,
+      page === undefined ? 1 : /^\d+$/.test(page) ? Number(page) : NaN,
+      pageSize === undefined ? 20 : /^\d+$/.test(pageSize) ? Number(pageSize) : NaN,
     );
   }
 

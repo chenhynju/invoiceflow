@@ -27,11 +27,11 @@ export class UblParser implements InvoiceParser {
     const invoiceNumber = getTag('ID');
     const issueDate = getTag('IssueDate');
     const dueDate = getTag('DueDate') || getTag('PaymentDueDate');
-    const currency = getTag('DocumentCurrencyCode') || 'EUR';
+    const currency = getTag('DocumentCurrencyCode');
 
     // 供应商（AccountingSupplierParty 块内的第一个 Name）
     const supplierBlock = xml.match(/<cac:AccountingSupplierParty>([\s\S]*?)<\/cac:AccountingSupplierParty>/i)?.[1] ?? '';
-    const vendorName = supplierBlock.match(/<(?:\w+:)?Name[^>]*>([^<]+)<\/(?:\w+:)?Name>/i)?.[1]?.trim();
+    const vendorName = supplierBlock.match(/<(?:\w+:)?RegistrationName\b[^>]*>([^<]+)<\/(?:\w+:)?RegistrationName>/i)?.[1]?.trim() || supplierBlock.match(/<(?:\w+:)?Name\b[^>]*>([^<]+)<\/(?:\w+:)?Name>/i)?.[1]?.trim();
     const vendorVat = supplierBlock.match(/<(?:\w+:)?CompanyID[^>]*>([^<]+)<\/(?:\w+:)?CompanyID>/i)?.[1]?.trim();
 
     // 地址拼接
@@ -43,33 +43,40 @@ export class UblParser implements InvoiceParser {
     const vendorAddress = addr(supplierBlock);
 
     // 金额
-    const getAmountInBlock = (parentTag: string, amountTag = 'TaxAmount'): number => {
+    const getAmountInBlock = (parentTag: string, amountTag = 'TaxAmount'): number | null => {
       const blockRe = new RegExp(`<(?:\\w+:)?${parentTag}[^>]*>([\\s\\S]*?)</(?:\\w+:)?${parentTag}>`, 'i');
       const blockMatch = xml.match(blockRe);
-      if (!blockMatch) return 0;
+      if (!blockMatch) return null;
       const amountRe = new RegExp(`<(?:\\w+:)?${amountTag}[^>]*>([^<]+)</(?:\\w+:)?${amountTag}>`, 'i');
       const m = blockMatch[1].match(amountRe);
-      return m ? parseFloat(m[1].trim()) : 0;
+      if (!m) return null;
+      const value = m[1].trim();
+      if (!/^-?\d+(?:\.\d+)?$/.test(value) || !Number.isFinite(Number(value))) throw new Error('Invalid XML amount');
+      return Number(value);
     };
-    const subtotal = getAmountInBlock('TaxExclusiveTotal');
+    const lineTotal = getAmountInBlock('LegalMonetaryTotal', 'LineExtensionAmount');
+    const subtotal = getAmountInBlock('LegalMonetaryTotal', 'TaxExclusiveAmount');
     const tax = getAmountInBlock('TaxTotal');
-    const total = getAmountInBlock('TaxInclusiveTotal') || getAmountInBlock('LegalMonetaryTotal', 'PayableAmount');
+    const total = getAmountInBlock('LegalMonetaryTotal', 'TaxInclusiveAmount');
 
     // 行项目
     const lineItems = this.extractLineItems(xml);
 
     const fields: ExtractedFieldRaw[] = [];
+    if (lineTotal !== null) fields.push({ field: 'line_extension_amount', value: lineTotal.toFixed(2), confidence: 1.0 });
     if (invoiceNumber) fields.push({ field: 'invoice_number', value: invoiceNumber, confidence: 1.0 });
     if (issueDate) fields.push({ field: 'issue_date', value: issueDate, confidence: 1.0 });
     if (dueDate) fields.push({ field: 'due_date', value: dueDate, confidence: 1.0 });
     if (vendorName) fields.push({ field: 'vendor_name', value: vendorName, confidence: 1.0 });
     if (vendorAddress) fields.push({ field: 'vendor_address', value: vendorAddress, confidence: 0.99 });
     if (vendorVat) fields.push({ field: 'vendor_vat_id', value: vendorVat, confidence: 1.0 });
-    fields.push({ field: 'subtotal', value: subtotal.toFixed(2), confidence: 1.0 });
-    fields.push({ field: 'tax', value: tax.toFixed(2), confidence: 1.0 });
-    fields.push({ field: 'total', value: total.toFixed(2), confidence: 1.0 });
+    if (subtotal !== null) fields.push({ field: 'subtotal', value: subtotal.toFixed(2), confidence: 1.0 });
+    if (tax !== null) fields.push({ field: 'tax', value: tax.toFixed(2), confidence: 1.0 });
+    if (total !== null) fields.push({ field: 'total', value: total.toFixed(2), confidence: 1.0 });
     if (currency) fields.push({ field: 'currency', value: currency, confidence: 1.0 });
-    fields.push({ field: 'payment_terms', value: 'Net 30', confidence: 0.95 });
+    const termsBlock = xml.match(/<(?:\w+:)?PaymentTerms\b[^>]*>([\s\S]*?)<\/(?:\w+:)?PaymentTerms>/i)?.[1];
+    const terms = termsBlock?.match(/<(?:\w+:)?Note\b[^>]*>([^<]+)<\/(?:\w+:)?Note>/i)?.[1]?.trim();
+    if (terms) fields.push({ field: 'payment_terms', value: terms, confidence: 1.0 });
     if (isPeppol) fields.push({ field: 'spec_profile', value: 'peppol-bis-3.0', confidence: 1.0 });
 
     return {

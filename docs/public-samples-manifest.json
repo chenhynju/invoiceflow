@@ -1,0 +1,105 @@
+[
+  {
+    "file": "CN-vat-sample.pdf",
+    "country": "CN",
+    "url": "https://www.gov.cn/zhengce/zhengceku/2020-12/21/5571923/files/0f2ec1eae0d842b1b70650f95631767c.pdf",
+    "sha256": "122543cc1bad3376dbc9e80e5f2ac1ef4566fdd8e731e6c3e6deb35e3f097212",
+    "bytes": 135362,
+    "contentType": "application/pdf"
+  },
+  {
+    "file": "DE-xrechnung.xml",
+    "country": "DE",
+    "url": "https://raw.githubusercontent.com/itplr-kosit/xrechnung-testsuite/master/src/test/business-cases/standard/01.01a-INVOICE_ubl.xml",
+    "sha256": "74fb09c609d5fba15a8c543060998d3b92858f56a81fb5b0ed244d6794e498d1",
+    "bytes": 6742,
+    "contentType": "text/plain; charset=utf-8"
+  },
+  {
+    "file": "peppol-1.xml",
+    "country": "See supplier country in XML",
+    "url": "https://docs.peppol.eu/poacc/billing/3.0/files/BIS-Billing3-Examples.zip",
+    "member": "rules/examples/base-negative-inv-correction.xml",
+    "sha256": "000781ee8cb7794a140bb1308f7f7a2c9ded3623571b4297aef38423971ab5a4",
+    "bytes": 9412
+  },
+  {
+    "file": "peppol-2.xml",
+    "country": "See supplier country in XML",
+    "url": "https://docs.peppol.eu/poacc/billing/3.0/files/BIS-Billing3-Examples.zip",
+    "member": "rules/examples/vat-category-Z.xml",
+    "sha256": "fed3f3f393591e1c628f2da4a3aa77e8c66e4ed8ed4368e18837782beab60daa",
+    "bytes": 5092
+  },
+  {
+    "file": "peppol-3.xml",
+    "country": "See supplier country in XML",
+    "url": "https://docs.peppol.eu/poacc/billing/3.0/files/BIS-Billing3-Examples.zip",
+    "member": "rules/examples/base-creditnote-correction.xml",
+    "sha256": "08e0ad82e0dbe7e16d7533c01761843343a56954ea24881d0f7f1cce06f8879e",
+    "bytes": 9462
+  },
+  {
+    "file": "peppol-4.xml",
+    "country": "See supplier country in XML",
+    "url": "https://docs.peppol.eu/poacc/billing/3.0/files/BIS-Billing3-Examples.zip",
+    "member": "rules/examples/base-example.xml",
+    "sha256": "1b7cc3ff1834c8963f2c93f30f171b58002cbf0b2c52dc8765e7e83aebb9f7c9",
+    "bytes": 9228
+  },
+  {
+    "file": "peppol-5.xml",
+    "country": "See supplier country in XML",
+    "url": "https://docs.peppol.eu/poacc/billing/3.0/files/BIS-Billing3-Examples.zip",
+    "member": "rules/examples/sales-order-example.xml",
+    "sha256": "cdb84e4ce1a770f6e4a8949dcbe37493bc37aeded5232b592a1a48feb221a504",
+    "bytes": 9458
+  },
+  {
+    "file": "peppol-6.xml",
+    "country": "See supplier country in XML",
+    "url": "https://docs.peppol.eu/poacc/billing/3.0/files/BIS-Billing3-Examples.zip",
+    "member": "rules/examples/vat-category-E.xml",
+    "sha256": "4f2f20de65a8c088bba6c43177c75b5066bf30f54b996bc1729a82097a6591db",
+    "bytes": 5176
+  },
+  {
+    "file": "peppol-7.xml",
+    "country": "See supplier country in XML",
+    "url": "https://docs.peppol.eu/poacc/billing/3.0/files/BIS-Billing3-Examples.zip",
+    "member": "rules/examples/Vat-category-S.xml",
+    "sha256": "59f96ae9a77ed3eda4ac17f499994fbd1b050432edf3bb8c117d7f3bca8d5f95",
+    "bytes": 12456
+  },
+  {
+    "file": "peppol-8.xml",
+    "country": "See supplier country in XML",
+    "url": "https://docs.peppol.eu/poacc/billing/3.0/files/BIS-Billing3-Examples.zip",
+    "member": "rules/examples/base-example_profile02.xml",
+    "sha256": "97e9dd5fc1747a9a2447b38bae8d1de3317d2636714369bdd99ba7dd1fb0ee1a",
+    "bytes": 9341
+  },
+  {
+    "file": "peppol-9.xml",
+    "country": "See supplier country in XML",
+    "url": "https://docs.peppol.eu/poacc/billing/3.0/files/BIS-Billing3-Examples.zip",
+    "member": "rules/examples/Allowance-example.xml",
+    "sha256": "aa3df18eb8c634624637eb229891d989c5cfb7cd0d08894ff8e58c58f247ea5b",
+    "bytes": 16136
+  },
+  {
+    "file": "peppol-10.xml",
+    "country": "See supplier country in XML",
+    "url": "https://docs.peppol.eu/poacc/billing/3.0/files/BIS-Billing3-Examples.zip",
+    "member": "rules/examples/vat-category-O.xml",
+    "sha256": "212c4eede960a775f8e79dca6cd6430e6f8c105560fbfdeaa03d5e6587eaa1ec",
+    "bytes": 4907
+  },
+  {
+    "file": "GB-example.pdf",
+    "country": "GB",
+    "url": "https://www.kirklees.gov.uk/beta/business-with-the-council/pdf/exampleInvoiceNonVAT.pdf",
+    "sha256": "a2c886a87e8239d83d4597f6281f333695fbe5c8f070391714919118a4356ad2",
+    "bytes": 22325
+  }
+]

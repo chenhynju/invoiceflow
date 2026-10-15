@@ -1,0 +1,62 @@
+{
+  "DE-xrechnung.xml": {
+    "subtotal": "314.86",
+    "total": "336.90",
+    "tax": "22.04",
+    "line_extension_amount": "314.86"
+  },
+  "peppol-1.xml": {
+    "subtotal": "-1325.00",
+    "total": "-1656.25",
+    "tax": "-331.25",
+    "line_extension_amount": "-1300.00"
+  },
+  "peppol-10.xml": {
+    "subtotal": "3200.00",
+    "total": "3200.00",
+    "tax": "0.00",
+    "line_extension_amount": "3200.00"
+  },
+  "peppol-2.xml": {
+    "subtotal": "1200.00",
+    "total": "1200.00",
+    "tax": "0.00",
+    "line_extension_amount": "1200.00"
+  },
+  "peppol-4.xml": {
+    "subtotal": "1325.00",
+    "total": "1656.25",
+    "tax": "331.25",
+    "line_extension_amount": "1300.00"
+  },
+  "peppol-5.xml": {
+    "subtotal": "1325.00",
+    "total": "1656.25",
+    "tax": "331.25",
+    "line_extension_amount": "1300.00"
+  },
+  "peppol-6.xml": {
+    "subtotal": "1200.00",
+    "total": "1200.00",
+    "tax": "0.00",
+    "line_extension_amount": "1200.00"
+  },
+  "peppol-7.xml": {
+    "subtotal": "7000.00",
+    "total": "8550.00",
+    "tax": "1550.00",
+    "line_extension_amount": "6900.00"
+  },
+  "peppol-8.xml": {
+    "subtotal": "1325.00",
+    "total": "1656.25",
+    "tax": "331.25",
+    "line_extension_amount": "1300.00"
+  },
+  "peppol-9.xml": {
+    "subtotal": "5900.00",
+    "total": "7125.00",
+    "tax": "1225.00",
+    "line_extension_amount": "5900.00"
+  }
+}

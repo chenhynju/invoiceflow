@@ -1,9 +1,17 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException, ConflictException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { ForensicsService } from '../forensics/forensics.service';
 import { StorageService } from '../storage/storage.service';
 import { checkTaxId } from './checksum.util';
 import type { ForensicReport } from '@invoiceflow/shared';
+
+const amount = (value: string | undefined): number =>
+  value !== undefined && /^-?\d+(?:\.\d+)?$/.test(value.trim()) && Number.isFinite(Number(value)) ? Number(value) : NaN;
+const validDate = (value: string): boolean => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(value);
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+};
 
 // 校验检查项
 interface ValidationCheck {
@@ -34,7 +42,10 @@ export class ValidationService {
       where: { id: documentId },
       include: { fields: true, lineItems: { orderBy: { seq: 'asc' } } },
     });
-    if (!doc) throw new Error('文档不存在');
+    if (!doc) throw new NotFoundException('文档不存在');
+    if (!['extracted', 'needs_review'].includes(doc.status)) {
+      throw new ConflictException('仅可校验已提取或待复核的文档');
+    }
 
     // 获取字段值映射
     const fieldMap: Record<string, string> = {};
@@ -139,9 +150,9 @@ export class ValidationService {
         name: 'amount_sum',
         severity: 'error',
         check: ({ fieldMap, lineItems }) => {
-          // Σ(line_items.total) ≈ subtotal
-          const subtotal = parseFloat(fieldMap.subtotal || '0');
-          const sum = lineItems.reduce((s: number, i: any) => s + (i.total || 0), 0);
+          // UBL line extension excludes document-level allowances/charges.
+          const subtotal = amount(fieldMap.line_extension_amount ?? fieldMap.subtotal);
+          const sum = lineItems.reduce((s: number, i: any) => s + (Number.isFinite(i.total) ? i.total : NaN), 0);
           const diff = Math.abs(sum - subtotal);
           return {
             passed: diff < 0.01,
@@ -154,9 +165,9 @@ export class ValidationService {
         name: 'tax_calc',
         severity: 'error',
         check: ({ fieldMap }) => {
-          const subtotal = parseFloat(fieldMap.subtotal || '0');
-          const tax = parseFloat(fieldMap.tax || '0');
-          const total = parseFloat(fieldMap.total || '0');
+          const subtotal = amount(fieldMap.subtotal);
+          const tax = amount(fieldMap.tax);
+          const total = amount(fieldMap.total);
           const expected = subtotal + tax;
           const diff = Math.abs(expected - total);
           return {
@@ -236,10 +247,10 @@ export class ValidationService {
           const dueDate = fieldMap.due_date;
           if (!issueDate) return { passed: false, message: '未提供开票日期' };
           const issue = new Date(issueDate);
-          if (isNaN(issue.getTime())) return { passed: false, message: '开票日期格式无效' };
+          if (!validDate(issueDate)) return { passed: false, message: '开票日期格式无效' };
           if (dueDate) {
             const due = new Date(dueDate);
-            if (isNaN(due.getTime()) || due < issue) return { passed: false, message: '到期日期早于开票日期' };
+            if (!validDate(dueDate) || due < issue) return { passed: false, message: '到期日期早于开票日期' };
           }
           return { passed: true, message: '日期校验通过' };
         },
@@ -249,7 +260,7 @@ export class ValidationService {
         severity: 'error',
         check: ({ fieldMap }) => {
           const required = ['invoice_number', 'total', 'vendor_name'];
-          const missing = required.filter((f) => !fieldMap[f]);
+          const missing = required.filter((f) => !fieldMap[f]?.trim());
           return {
             passed: missing.length === 0,
             message: missing.length

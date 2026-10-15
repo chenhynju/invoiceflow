@@ -17,7 +17,10 @@
     "db:migrate": "pnpm --filter @invoiceflow/api exec prisma migrate dev",
     "db:deploy": "pnpm --filter @invoiceflow/api exec prisma migrate deploy",
     "eval": "pnpm --filter @invoiceflow/eval run eval",
-    "test:regression": "pnpm --filter @invoiceflow/api build && node scripts/regression.cjs"
+    "test:regression": "pnpm --filter @invoiceflow/api build && node scripts/regression.cjs",
+    "test:boundary": "node scripts/boundary.cjs",
+    "test:public": "node scripts/public-samples.cjs",
+    "test:public:http": "node scripts/public-http.cjs"
   },
   "engines": {
     "node": ">=20"
