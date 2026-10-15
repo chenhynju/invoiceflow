@@ -164,24 +164,21 @@ export default function DocumentDetailPage() {
   useEffect(() => {
     if (!id) return;
     let cancelled = false;
-    (async () => {
-      setLoading(true);
-      setError(null);
+    let timer: ReturnType<typeof setTimeout>;
+    async function load() {
       try {
         const res: ApiDocument = await getDocument(id);
-        if (!cancelled) setDoc(res);
+        if (cancelled) return;
+        setDoc(res); setError(null);
+        if (['uploaded', 'processing', 'extracted'].includes(res.status)) timer = setTimeout(load, 1500);
       } catch (err) {
-        if (!cancelled) {
-          const msg = err instanceof Error ? err.message : '加载失败';
-          setError(msg);
-        }
+        if (!cancelled) setError(err instanceof Error ? err.message : '加载失败');
       } finally {
         if (!cancelled) setLoading(false);
       }
-    })();
-    return () => {
-      cancelled = true;
-    };
+    }
+    load();
+    return () => { cancelled = true; clearTimeout(timer); };
   }, [id]);
 
   const st = doc ? STATUS_MAP[doc.status] ?? DEFAULT_STATUS : DEFAULT_STATUS;
@@ -239,6 +236,7 @@ export default function DocumentDetailPage() {
         <button onClick={() => download('json')} className="rounded-md border px-4 py-2">导出 JSON</button>
         <button onClick={() => download('csv')} className="rounded-md border px-4 py-2">导出 CSV</button>
       </div>
+      {doc.status === 'error' && <p role="alert" className="rounded-md border border-destructive/30 p-3 text-sm text-destructive">{((doc.processingLogs ?? []) as Array<{ errorMessage?: string }>).filter(log => log.errorMessage).at(-1)?.errorMessage ?? '提取失败，请检查文档格式或 OCR 配置。'}</p>}
       {actionError && <p role="alert" className="text-destructive">{actionError}</p>}
       <div className="grid gap-6 lg:grid-cols-2">
         {/* 左侧：原文预览（PDF / 图片 / 文本） */}

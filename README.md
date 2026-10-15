@@ -43,3 +43,12 @@ Vercel 前端项目 `purelamp/invoiceflow`；腾讯云独立 Docker API，端口
 - 人工修正保留审计并由审核人决定通过；没有宣称修正会自动获得正确率证明。
 - 金额目前为 Float，涉及结算前需迁移精确金额模型。
 - 访问认证是单用户内部部署方案，多租户、RBAC、用户账户未实现。
+
+## Current production
+
+Frontend: https://invoiceflow.purelamp.uk (Vercel purelamp/invoiceflow).
+Backend: https://api.invoiceflow.purelamp.uk (Caddy -> 127.0.0.1:3170 -> independent Docker API).
+Server release directory: /opt/invoiceflow/releases/dc4470f; data volume: invoiceflow_invoiceflow-data.
+Access credentials are stored only in local ignored data/production-access.local.md and the authorized production environment, never in source control.
+
+Public HTTPS business acceptance passed; see docs/VERIFICATION.md for the exact boundary. PDF/image OCR remains disabled until a real provider is configured.
