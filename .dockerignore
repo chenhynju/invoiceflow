@@ -1,0 +1,13 @@
+node_modules
+**/node_modules
+**/dist
+**/.next
+.git
+.vercel
+.env*
+**/.env*
+**/*.db
+.test-tools
+.test-runs
+artifacts
+data

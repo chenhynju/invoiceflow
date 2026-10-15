@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"
+         xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"
+         xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2">
+  <cbc:ID>UBL-2026-002</cbc:ID>
+  <cbc:IssueDate>2026-10-03</cbc:IssueDate>
+  <cbc:DueDate>2026-11-03</cbc:DueDate>
+  <cbc:DocumentCurrencyCode>EUR</cbc:DocumentCurrencyCode>
+  <cac:AccountingSupplierParty>
+    <cac:Party>
+      <cac:PartyName><cbc:Name>Umbrella SA</cbc:Name></cac:PartyName>
+      <cac:PostalAddress>
+        <cbc:StreetName>Rue de Rivoli</cbc:StreetName>
+        <cbc:BuildingNumber>1</cbc:BuildingNumber>
+        <cbc:PostalZone>75001</cbc:PostalZone>
+        <cbc:CityName>Paris</cbc:CityName>
+        <cac:Country><cbc:Identification>FR</cbc:Identification></cac:Country>
+      </cac:PostalAddress>
+      <cac:PartyTaxScheme>
+        <cbc:CompanyID>FR123456789</cbc:CompanyID>
+      </cac:PartyTaxScheme>
+    </cac:Party>
+  </cac:AccountingSupplierParty>
+  <cac:TaxTotal>
+    <cbc:TaxAmount currencyID="EUR">950.00</cbc:TaxAmount>
+  </cac:TaxTotal>
+  <cac:TaxExclusiveTotal>
+    <cbc:TaxAmount currencyID="EUR">5000.00</cbc:TaxAmount>
+  </cac:TaxExclusiveTotal>
+  <cac:TaxInclusiveTotal>
+    <cbc:TaxAmount currencyID="EUR">5950.00</cbc:TaxAmount>
+  </cac:TaxInclusiveTotal>
+  <cac:InvoiceLine>
+    <cbc:ID>1</cbc:ID>
+    <cbc:InvoicedQuantity>10</cbc:InvoicedQuantity>
+    <cbc:LineExtensionAmount currencyID="EUR">3000.00</cbc:LineExtensionAmount>
+    <cac:Item><cbc:Description>Consulting Services</cbc:Description></cac:Item>
+    <cac:Price><cbc:PriceAmount currencyID="EUR">300.00</cbc:PriceAmount></cac:Price>
+  </cac:InvoiceLine>
+  <cac:InvoiceLine>
+    <cbc:ID>2</cbc:ID>
+    <cbc:InvoicedQuantity>5</cbc:InvoicedQuantity>
+    <cbc:LineExtensionAmount currencyID="EUR">2000.00</cbc:LineExtensionAmount>
+    <cac:Item><cbc:Description>Training Workshop</cbc:Description></cac:Item>
+    <cac:Price><cbc:PriceAmount currencyID="EUR">400.00</cbc:PriceAmount></cac:Price>
+  </cac:InvoiceLine>
+</Invoice>

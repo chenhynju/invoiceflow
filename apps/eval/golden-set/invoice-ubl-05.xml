@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"
+         xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"
+         xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2">
+  <cbc:ID>UBL-2026-005</cbc:ID>
+  <cbc:IssueDate>2026-10-08</cbc:IssueDate>
+  <cbc:DueDate>2026-10-23</cbc:DueDate>
+  <cbc:DocumentCurrencyCode>EUR</cbc:DocumentCurrencyCode>
+  <cac:AccountingSupplierParty>
+    <cac:Party>
+      <cac:PartyName><cbc:Name>Acme Corp</cbc:Name></cac:PartyName>
+      <cac:PostalAddress>
+        <cbc:StreetName>Main St</cbc:StreetName>
+        <cbc:BuildingNumber>123</cbc:BuildingNumber>
+        <cbc:PostalZone>62701</cbc:PostalZone>
+        <cbc:CityName>Springfield</cbc:CityName>
+        <cac:Country><cbc:Identification>US</cbc:Identification></cac:Country>
+      </cac:PostalAddress>
+      <cac:PartyTaxScheme>
+        <cbc:CompanyID>US123456789</cbc:CompanyID>
+      </cac:PartyTaxScheme>
+    </cac:Party>
+  </cac:AccountingSupplierParty>
+  <cac:TaxTotal>
+    <cbc:TaxAmount currencyID="EUR">56.50</cbc:TaxAmount>
+  </cac:TaxTotal>
+  <cac:TaxExclusiveTotal>
+    <cbc:TaxAmount currencyID="EUR">350.00</cbc:TaxAmount>
+  </cac:TaxExclusiveTotal>
+  <cac:TaxInclusiveTotal>
+    <cbc:TaxAmount currencyID="EUR">406.50</cbc:TaxAmount>
+  </cac:TaxInclusiveTotal>
+  <cac:InvoiceLine>
+    <cbc:ID>1</cbc:ID>
+    <cbc:InvoicedQuantity>1</cbc:InvoicedQuantity>
+    <cbc:LineExtensionAmount currencyID="EUR">350.00</cbc:LineExtensionAmount>
+    <cac:Item><cbc:Description>Office Supplies Bundle</cbc:Description></cac:Item>
+    <cac:Price><cbc:PriceAmount currencyID="EUR">350.00</cbc:PriceAmount></cac:Price>
+  </cac:InvoiceLine>
+</Invoice>

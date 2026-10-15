@@ -1,0 +1,14 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "moduleResolution": "Node",
+    "declaration": true,
+    "declarationMap": false,
+    "sourceMap": false,
+    "module": "CommonJS",
+    "outDir": "dist"
+  },
+  "include": [
+    "src"
+  ]
+}

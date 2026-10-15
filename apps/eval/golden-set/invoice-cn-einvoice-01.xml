@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EInvoice>
+  <Header>
+    <EIid>26201000000012345678</EIid>
+    <EInvoiceData>
+      <RequestTime>2026-09-15 10:30:00</RequestTime>
+    </EInvoiceData>
+  </Header>
+  <TaxSupervisionInfo>
+    <InvoiceNumber>26201000000012345678</InvoiceNumber>
+    <IssueTime>2026-09-15 10:30:05</IssueTime>
+  </TaxSupervisionInfo>
+  <SellerInformation>
+    <SellerName>北京云启科技有限公司</SellerName>
+    <SellerIdNum>91110000100000000R</SellerIdNum>
+    <SellerAddr>北京市海淀区中关村大街 27 号</SellerAddr>
+    <SellerTelNum>010-62500000</SellerTelNum>
+    <SellerBankName>中国工商银行北京中关村支行</SellerBankName>
+  </SellerInformation>
+  <BuyerInformation>
+    <BuyerName>上海星航贸易有限公司</BuyerName>
+    <BuyerIdNum>91310000MA1FL0000X</BuyerIdNum>
+  </BuyerInformation>
+  <BasicInformation>
+    <TotalAmWithoutTax>8000.00</TotalAmWithoutTax>
+    <TotalTaxAm>480.00</TotalTaxAm>
+    <TotalTax-includedAmount>8480.00</TotalTax-includedAmount>
+    <TotalTax-includedAmountInChinese>捌仟肆佰捌拾元整</TotalTax-includedAmountInChinese>
+    <Drawer>张三</Drawer>
+  </BasicInformation>
+  <IssuItemInformation>
+    <ItemName>*信息技术服务*技术开发费</ItemName>
+    <Quantity>1</Quantity>
+    <UnPrice>5000.00</UnPrice>
+    <Amount>5000.00</Amount>
+    <ComTaxAm>300.00</ComTaxAm>
+  </IssuItemInformation>
+  <IssuItemInformation>
+    <ItemName>*软件*软件许可使用费</ItemName>
+    <Quantity>2</Quantity>
+    <UnPrice>1500.00</UnPrice>
+    <Amount>3000.00</Amount>
+    <ComTaxAm>180.00</ComTaxAm>
+  </IssuItemInformation>
+</EInvoice>

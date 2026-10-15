@@ -1,0 +1,26 @@
+{
+  "name": "invoiceflow",
+  "version": "0.1.0",
+  "private": true,
+  "description": "InvoiceFlow: 发票与业务文档提取系统",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "pnpm --parallel --filter \"./apps/*\" run dev",
+    "dev:api": "pnpm --filter @invoiceflow/api run dev",
+    "dev:web": "pnpm --filter @invoiceflow/web run dev",
+    "build": "pnpm -r run build",
+    "lint": "pnpm -r run lint",
+    "db:generate": "pnpm --filter @invoiceflow/api exec prisma generate",
+    "db:migrate": "pnpm --filter @invoiceflow/api exec prisma migrate dev",
+    "db:deploy": "pnpm --filter @invoiceflow/api exec prisma migrate deploy",
+    "eval": "pnpm --filter @invoiceflow/eval run eval",
+    "test:regression": "pnpm --filter @invoiceflow/api build && node scripts/regression.cjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "packageManager": "pnpm@12.4.2"
+}

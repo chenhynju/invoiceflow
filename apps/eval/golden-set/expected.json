@@ -1,0 +1,77 @@
+[
+  {
+    "filename": "invoice-ubl-01.xml",
+    "tier": "A",
+    "expected": {
+      "invoice_number": "UBL-2026-001",
+      "issue_date": "2026-10-01",
+      "due_date": "2026-10-31",
+      "vendor_name": "Globex GmbH",
+      "vendor_vat_id": "DE123456789",
+      "currency": "EUR",
+      "subtotal": "2000.00",
+      "tax": "380.00",
+      "total": "2380.00"
+    }
+  },
+  {
+    "filename": "invoice-ubl-02.xml",
+    "tier": "A",
+    "expected": {
+      "invoice_number": "UBL-2026-002",
+      "issue_date": "2026-10-03",
+      "due_date": "2026-11-03",
+      "vendor_name": "Umbrella SA",
+      "vendor_vat_id": "FR123456789",
+      "currency": "EUR",
+      "subtotal": "5000.00",
+      "tax": "950.00",
+      "total": "5950.00"
+    }
+  },
+  {
+    "filename": "invoice-ubl-03.xml",
+    "tier": "A",
+    "expected": {
+      "invoice_number": "UBL-2026-003",
+      "issue_date": "2026-10-05",
+      "due_date": "2026-10-20",
+      "vendor_name": "Initech Ltd",
+      "vendor_vat_id": "GB123456789",
+      "currency": "EUR",
+      "subtotal": "800.00",
+      "tax": "160.00",
+      "total": "960.00"
+    }
+  },
+  {
+    "filename": "invoice-ubl-04.xml",
+    "tier": "A",
+    "expected": {
+      "invoice_number": "UBL-2026-004",
+      "issue_date": "2026-10-07",
+      "due_date": "2026-11-07",
+      "vendor_name": "Stark Industries",
+      "vendor_vat_id": "US987654321",
+      "currency": "EUR",
+      "subtotal": "3000.00",
+      "tax": "390.00",
+      "total": "3390.00"
+    }
+  },
+  {
+    "filename": "invoice-ubl-05.xml",
+    "tier": "A",
+    "expected": {
+      "invoice_number": "UBL-2026-005",
+      "issue_date": "2026-10-08",
+      "due_date": "2026-10-23",
+      "vendor_name": "Acme Corp",
+      "vendor_vat_id": "US123456789",
+      "currency": "EUR",
+      "subtotal": "350.00",
+      "tax": "56.50",
+      "total": "406.50"
+    }
+  }
+]

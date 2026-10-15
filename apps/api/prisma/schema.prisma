@@ -1,0 +1,137 @@
+// InvoiceFlow Prisma Schema
+// dev 使用 SQLite（零依赖），prod 切换为 postgresql + enums + @map
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ==================== 模型 ====================
+// SQLite 不支持 enum，改用 String + 应用层校验
+// @map 注释保留为生产环境迁移参考，SQLite 下省略
+
+model Document {
+  id                String   @id @default(uuid())
+  filename          String
+  fileHash          String   @unique
+  phash             String?
+  mimeType          String
+  sourceType        String   @default("digital_pdf") // digital_pdf | scanned | xml_ubl
+  status            String   @default("uploaded")   // uploaded | processing | extracted | validated | needs_review | approved | rejected | error
+  overallConfidence Float?
+  fileSize          Int
+  pageCount         Int?
+  storageKey        String
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  fields            ExtractedField[]
+  lineItems         LineItem[]
+  validationResults ValidationResult[]
+  reviewTasks       ReviewTask[]
+  processingLogs    ProcessingLog[]
+}
+
+model ExtractedField {
+  id          String   @id @default(uuid())
+  documentId  String
+  fieldName   String
+  fieldValue String
+  confidence  Float    @default(0)
+  bboxPage    Int?
+  bboxX       Float?
+  bboxY       Float?
+  bboxW       Float?
+  bboxH       Float?
+  source      String   @default("ocr") // ocr | manual | xml_parse
+  createdAt    DateTime @default(now())
+
+  document    Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@unique([documentId, fieldName])
+}
+
+model LineItem {
+  id          String   @id @default(uuid())
+  documentId  String
+  seq         Int
+  description String?
+  quantity    Float?
+  unitPrice   Float?
+  total       Float?
+  confidence  Float?   @default(0)
+  bboxPage    Int?
+  bboxX       Float?
+  bboxY       Float?
+  bboxW       Float?
+  bboxH       Float?
+  createdAt   DateTime @default(now())
+
+  document    Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@index([documentId])
+}
+
+model ValidationResult {
+  id          String   @id @default(uuid())
+  documentId  String
+  checkName   String
+  passed      Boolean  @default(false)
+  severity    String   @default("info") // info | warning | error
+  message     String
+  metadata    String?  // JSON string（SQLite 无 JSONB）
+  createdAt   DateTime @default(now())
+
+  document    Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@index([documentId])
+}
+
+model ReviewTask {
+  id          String   @id @default(uuid())
+  documentId  String
+  status      String   @default("pending") // pending | in_progress | resolved | rejected
+  priority    String   @default("medium")   // low | medium | high
+  assignedTo  String?
+  resolution  String?  // approved | corrected | rejected
+  createdAt   DateTime @default(now())
+  resolvedAt  DateTime?
+
+  document      Document           @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  corrections   ReviewCorrection[]
+
+  @@index([status, priority])
+}
+
+model ReviewCorrection {
+  id                 String   @id @default(uuid())
+  reviewTaskId       String
+  fieldName          String
+  originalValue      String
+  correctedValue     String
+  originalConfidence Float?
+  createdAt          DateTime @default(now())
+
+  reviewTask         ReviewTask @relation(fields: [reviewTaskId], references: [id], onDelete: Cascade)
+
+  @@index([reviewTaskId])
+}
+
+model ProcessingLog {
+  id           String   @id @default(uuid())
+  documentId   String
+  stage        String   // upload | preprocess | ocr | extract | validate | review | export
+  status       String   // started | success | failed
+  durationMs   Int?
+  errorMessage String?
+  metadata     String?  // JSON string
+  createdAt    DateTime @default(now())
+
+  document     Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@index([documentId])
+}

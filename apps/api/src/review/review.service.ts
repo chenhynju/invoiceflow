@@ -1,0 +1,48 @@
+import { Injectable, BadRequestException, NotFoundException, ConflictException } from '@nestjs/common';
+import { PrismaService } from '../prisma/prisma.service';
+
+@Injectable()
+export class ReviewService {
+  constructor(private readonly prisma: PrismaService) {}
+  async getQueue() {
+    const order: Record<string, number> = { high: 0, medium: 1, low: 2 };
+    const tasks = await this.prisma.reviewTask.findMany({ where: { status: 'pending' }, include: { document: true }, orderBy: { createdAt: 'asc' } });
+    return tasks.sort((a, b) => (order[a.priority] ?? 9) - (order[b.priority] ?? 9));
+  }
+  async getById(id: string) {
+    const task = await this.prisma.reviewTask.findUnique({ where: { id }, include: { document: { include: { fields: true, lineItems: true, validationResults: true } }, corrections: true } });
+    if (!task) throw new NotFoundException('复核任务不存在');
+    return task;
+  }
+  async resolve(id: string, resolution: string, assignedTo?: string) {
+    if (!['approved', 'corrected', 'rejected'].includes(resolution)) throw new BadRequestException('无效复核结果');
+    return this.prisma.$transaction(async tx => {
+      const task = await tx.reviewTask.findUnique({ where: { id }, include: { corrections: true } });
+      if (!task) throw new NotFoundException('复核任务不存在');
+      if (task.status !== 'pending') throw new ConflictException('任务已结束');
+      if (resolution === 'corrected' && !task.corrections.length) throw new BadRequestException('请先保存字段修正');
+      const claimed = await tx.reviewTask.updateMany({ where: { id, status: 'pending' }, data: { status: 'resolved', resolution, assignedTo, resolvedAt: new Date() } });
+      if (!claimed.count) throw new ConflictException('任务已结束');
+      await tx.document.update({ where: { id: task.documentId }, data: { status: resolution === 'rejected' ? 'rejected' : 'approved' } });
+      await tx.processingLog.create({ data: { documentId: task.documentId, stage: 'review', status: 'success', metadata: JSON.stringify({ resolution, assignedTo }) } });
+      return tx.reviewTask.findUnique({ where: { id } });
+    });
+  }
+  async saveCorrections(id: string, corrections: Array<{fieldName: string; originalValue?: string; correctedValue: string; originalConfidence?: number}>) {
+    if (!Array.isArray(corrections) || !corrections.length || corrections.length > 100 || corrections.some(c => !c || typeof c.fieldName !== 'string' || typeof c.correctedValue !== 'string' || c.correctedValue.length > 10000)) throw new BadRequestException('无效修正数据');
+    return this.prisma.$transaction(async tx => {
+      const task = await tx.reviewTask.findUnique({ where: { id } });
+      if (!task) throw new NotFoundException('复核任务不存在');
+      if (task.status !== 'pending') throw new ConflictException('任务已结束');
+      const records = [];
+      for (const c of corrections) {
+        const where = { documentId_fieldName: { documentId: task.documentId, fieldName: c.fieldName } };
+        const original = await tx.extractedField.findUnique({ where });
+        if (!original) throw new BadRequestException('字段不存在');
+        records.push(await tx.reviewCorrection.create({ data: { reviewTaskId: id, fieldName: c.fieldName, originalValue: original.fieldValue, correctedValue: c.correctedValue, originalConfidence: original.confidence } }));
+        await tx.extractedField.update({ where, data: { fieldValue: c.correctedValue, source: 'manual' } });
+      }
+      return records;
+    });
+  }
+}

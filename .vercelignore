@@ -1,0 +1,9 @@
+.test-tools
+.test-runs
+node_modules
+**/node_modules
+**/.env*
+**/*.db
+.git
+artifacts
+data

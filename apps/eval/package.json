@@ -1,0 +1,16 @@
+{
+  "name": "@invoiceflow/eval",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "eval": "tsx src/run-eval.ts",
+    "eval:fraud": "tsx src/run-fraud-tests.ts"
+  },
+  "dependencies": {
+    "@invoiceflow/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.0",
+    "typescript": "^5.5.0"
+  }
+}
