@@ -2,6 +2,7 @@ import './globals.css';
 import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 import Link from 'next/link';
+import { SaasShell } from '@/components/saas-shell';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-sans' });
 
@@ -22,6 +23,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="zh-CN" className={inter.variable}>
       <body className="min-h-screen bg-background font-sans antialiased">
+        {process.env.SAAS_ENABLED === 'true' ? <SaasShell>{children}</SaasShell> : <>
         <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur">
           <div className="container flex h-14 items-center justify-between">
             <Link href="/" className="flex items-center gap-2">
@@ -41,6 +43,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </div>
         </header>
         <main className="container py-6">{children}</main>
+        </>}
       </body>
     </html>
   );

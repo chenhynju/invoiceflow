@@ -2,6 +2,7 @@ import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
+import { SaasService } from './saas/saas.service';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -11,6 +12,13 @@ async function bootstrap() {
   app.use((req: any, res: any, next: any) => {
     if (process.env.API_ACCESS_KEY && req.headers['x-api-key'] !== process.env.API_ACCESS_KEY) return res.status(401).json({ message: 'Unauthorized' });
     next();
+  });
+  const saas = app.get(SaasService);
+  app.use((req: any, res: any, next: any) => {
+    saas.middleware(req, res, next).catch((error: any) => {
+      const status = typeof error.getStatus === 'function' ? error.getStatus() : 500;
+      res.status(status).json({ message: status < 500 ? error.message : '请求处理失败' });
+    });
   });
   // 全局前缀
   app.setGlobalPrefix('api/v1');

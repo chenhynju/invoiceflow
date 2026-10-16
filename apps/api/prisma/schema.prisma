@@ -3,6 +3,7 @@
 
 generator client {
   provider = "prisma-client-js"
+  output   = "../generated/client"
 }
 
 datasource db {
@@ -16,8 +17,10 @@ datasource db {
 
 model Document {
   id                String   @id @default(uuid())
+  organizationId    String   @default("legacy")
+  organization      Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   filename          String
-  fileHash          String   @unique
+  fileHash          String
   phash             String?
   mimeType          String
   sourceType        String   @default("digital_pdf") // digital_pdf | scanned | xml_ubl
@@ -34,6 +37,65 @@ model Document {
   validationResults ValidationResult[]
   reviewTasks       ReviewTask[]
   processingLogs    ProcessingLog[]
+  @@unique([organizationId, fileHash])
+  @@index([organizationId, createdAt])
+}
+
+model User {
+  id           String @id @default(uuid())
+  email        String @unique
+  name         String
+  passwordHash String
+  disabled     Boolean @default(false)
+  createdAt    DateTime @default(now())
+  sessions     Session[]
+  memberships  Membership[]
+}
+
+model Session {
+  id        String @id @default(uuid())
+  tokenHash String @unique
+  userId    String
+  expiresAt DateTime
+  user      User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId])
+}
+
+model Organization {
+  id            String @id @default(uuid())
+  name          String
+  plan          String @default("starter")
+  documentLimit Int @default(100)
+  memberLimit   Int @default(5)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  memberships   Membership[]
+  documents     Document[]
+  auditEvents   AuditEvent[]
+}
+
+model Membership {
+  id             String @id @default(uuid())
+  userId         String
+  organizationId String
+  role           String @default("VIEWER")
+  active         Boolean @default(true)
+  createdAt      DateTime @default(now())
+  user           User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  @@unique([organizationId, userId])
+}
+
+model AuditEvent {
+  id             String @id @default(uuid())
+  organizationId String
+  actorId        String
+  action         String
+  resourceId     String
+  detail         String
+  createdAt      DateTime @default(now())
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  @@index([organizationId, createdAt])
 }
 
 model ExtractedField {

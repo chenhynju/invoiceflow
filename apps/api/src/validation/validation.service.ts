@@ -1,3 +1,4 @@
+import { documentWhere, organizationId } from '../saas/context';
 import { Injectable, Logger, NotFoundException, ConflictException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { ForensicsService } from '../forensics/forensics.service';
@@ -39,7 +40,7 @@ export class ValidationService {
   // 执行全部校验
   async runChecks(documentId: string) {
     const doc = await this.prisma.document.findUnique({
-      where: { id: documentId },
+      where: documentWhere({ id: documentId }),
       include: { fields: true, lineItems: { orderBy: { seq: 'asc' } } },
     });
     if (!doc) throw new NotFoundException('文档不存在');
@@ -72,7 +73,7 @@ export class ValidationService {
       // First write acquires the SQLite writer lock. It also detects corrections
       // committed while file analysis ran; all other validation writes roll back.
       const claimed = await tx.document.updateMany({
-        where: { id: documentId, status: doc.status, updatedAt: doc.updatedAt },
+        where: documentWhere({ id: documentId, status: doc.status, updatedAt: doc.updatedAt }),
         data: { status: doc.status, updatedAt: new Date(Math.max(Date.now(), doc.updatedAt.getTime() + 1)) },
       });
       if (!claimed.count) throw new ConflictException('文档已改变，请刷新后重试');
@@ -89,7 +90,7 @@ export class ValidationService {
       } else if (pending) {
         await tx.reviewTask.update({ where: { id: pending.id }, data: { status: 'resolved', resolution: 'auto_approved', resolvedAt: new Date() } });
       }
-      await tx.document.update({ where: { id: documentId }, data: { status: nextStatus } });
+      await tx.document.update({ where: documentWhere({ id: documentId }), data: { status: nextStatus } });
       return { documentId, status: nextStatus, results };
     });
   }
@@ -97,7 +98,7 @@ export class ValidationService {
   // 查看校验结果
   async getResults(documentId: string) {
     return this.prisma.validationResult.findMany({
-      where: { documentId },
+      where: { documentId, document: { organizationId: organizationId() } },
       orderBy: { createdAt: 'desc' },
     });
   }
@@ -224,6 +225,9 @@ export class ValidationService {
         severity: 'warning',
         check: ({ fieldMap }) => {
           const vat = fieldMap.vendor_vat_id;
+          if (['pint-jp', 'pint-sg'].includes(fieldMap.spec_profile)) {
+            return { passed: !!vat, message: vat ? '已保留当地税务登记号；未执行登记状态或当地税务机关在线核验' : '未提供当地税务登记号' };
+          }
           if (!vat) return { passed: false, message: '未提供 VAT 号' };
           // TODO: 调 VIES API 校验
           return {

@@ -10,12 +10,20 @@ export const api = axios.create({
   baseURL: `${API_BASE}/api/v1`,
   withCredentials: true,
 });
+api.interceptors.request.use(config => {
+  if (typeof window !== 'undefined') {
+    const global = config.url === '/saas/me' || config.url === '/saas/organizations' || config.url?.startsWith('/saas/auth/');
+    const id = window.sessionStorage.getItem('invoiceflow.organization');
+    if (!global && id) config.headers.set('x-organization-id', id);
+  }
+  return config;
+});
 
 api.interceptors.response.use(
   (res) => res,
   (err) => {
     // 统一处理 401，后续接入鉴权时在此清除登录态
-    if (err.response?.status === 401 && typeof window !== 'undefined') {
+    if (err.response?.status === 401 && typeof window !== 'undefined' && window.location.pathname !== '/login') {
       window.location.href = '/login';
     }
     return Promise.reject(err);

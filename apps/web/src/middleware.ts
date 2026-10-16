@@ -3,10 +3,11 @@ import { NextRequest, NextResponse } from 'next/server';
 export function middleware(request: NextRequest) {
   const user = process.env.ACCESS_USERNAME;
   const password = process.env.ACCESS_PASSWORD;
-  if (process.env.NODE_ENV === 'production' && (!user || !password || !process.env.API_ACCESS_KEY)) {
+  const saas = process.env.SAAS_ENABLED === 'true';
+  if (process.env.NODE_ENV === 'production' && (!process.env.API_ACCESS_KEY || (!saas && (!user || !password)))) {
     return new NextResponse('Service access is not configured', { status: 503 });
   }
-  if (user && password) {
+  if (!saas && user && password) {
     const auth = request.headers.get('authorization');
     let valid = false;
     try { valid = auth?.startsWith('Basic ') === true && atob(auth.slice(6)) === user + ':' + password; } catch {}
@@ -14,7 +15,10 @@ export function middleware(request: NextRequest) {
   }
   if (!['GET', 'HEAD', 'OPTIONS'].includes(request.method)) {
     const origin = request.headers.get('origin');
-    if (origin && new URL(origin).host !== request.headers.get('host')) {
+    let validOrigin = true;
+    try { if (origin) validOrigin = new URL(origin).host === request.headers.get('host'); }
+    catch { validOrigin = false; }
+    if (!validOrigin) {
       return new NextResponse('Cross-origin writes are forbidden', { status: 403 });
     }
   }

@@ -11,3 +11,4 @@ node_modules
 .test-runs
 artifacts
 data
+apps/api/generated

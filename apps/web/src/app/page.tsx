@@ -20,7 +20,7 @@ const CARDS = [
   {
     href: '/metrics',
     title: '指标看板',
-    description: '字段准确率、金额校验、STP 直通率等 KPI',
+    description: '查看评测状态与验证范围，未评测时不展示准确率',
   },
 ];
 

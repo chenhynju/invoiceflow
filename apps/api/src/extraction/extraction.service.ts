@@ -1,5 +1,6 @@
-import type { Prisma } from '@prisma/client';
-import { Injectable, Logger } from '@nestjs/common';
+import { documentWhere } from '../saas/context';
+import type { Prisma } from '../../generated/client';
+import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../prisma/prisma.service';
 import { StorageService } from '../storage/storage.service';
@@ -76,6 +77,7 @@ export class ExtractionService implements OcrProvider {
 
   /** 入队提取任务（dev：同步执行） */
   async enqueue(documentId: string) {
+    if (!await this.prisma.document.findUnique({ where: documentWhere({ id: documentId }) })) throw new NotFoundException('文档不存在');
     this.logger.log(`Enqueue extraction for document ${documentId}`);
     this.process(documentId).catch((err) => {
       this.logger.error(`Extraction failed for ${documentId}: ${err}`);
@@ -86,14 +88,14 @@ export class ExtractionService implements OcrProvider {
   /** 执行完整提取流程 */
   async process(documentId: string) {
     const claimed = await this.prisma.document.updateMany({
-      where: { id: documentId, status: { in: ['uploaded', 'error'] } },
+      where: documentWhere({ id: documentId, status: { in: ['uploaded', 'error'] } }),
       data: { status: 'processing' },
     });
     if (!claimed.count) return;
     await this.logStage(documentId, 'extract', 'started');
 
     try {
-      const doc = await this.prisma.document.findUnique({ where: { id: documentId } });
+      const doc = await this.prisma.document.findUnique({ where: documentWhere({ id: documentId }) });
       if (!doc) throw new Error('文档不存在');
 
       const fileBuffer = await this.storage.get(doc.storageKey);
@@ -138,7 +140,7 @@ export class ExtractionService implements OcrProvider {
       await this.prisma.$transaction(async tx => {
         await this.saveFields(documentId, result.fields, isStructured ? 'xml_parse' : 'ocr', tx);
         await this.saveLineItems(documentId, result.lineItems, tx);
-        await tx.document.update({ where: { id: documentId }, data: {
+        await tx.document.update({ where: documentWhere({ id: documentId }), data: {
           status: 'extracted', overallConfidence: avgConfidence, pageCount: result.pages.length,
         } });
       });
@@ -153,7 +155,7 @@ export class ExtractionService implements OcrProvider {
       this.logger.log(`Extraction complete: ${documentId} (confidence: ${avgConfidence.toFixed(2)}, structured: ${isStructured})`);
     } catch (err) {
       await this.prisma.document.updateMany({
-        where: { id: documentId, status: { in: ['processing', 'extracted'] } },
+        where: documentWhere({ id: documentId, status: { in: ['processing', 'extracted'] } }),
         data: { status: 'error' },
       });
       await this.logStage(documentId, 'extract', 'failed', String(err));

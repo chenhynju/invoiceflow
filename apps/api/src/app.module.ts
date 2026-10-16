@@ -7,6 +7,7 @@ import { ExtractionModule } from './extraction/extraction.module';
 import { ValidationModule } from './validation/validation.module';
 import { ReviewModule } from './review/review.module';
 import { ExportModule } from './export/export.module';
+import { SaasModule } from './saas/saas.module';
 
 @Module({
   imports: [
@@ -15,6 +16,7 @@ import { ExportModule } from './export/export.module';
       envFilePath: ['.env'],
     }),
     PrismaModule,
+    SaasModule,
     StorageModule,
     ExportModule,
     DocumentsModule,

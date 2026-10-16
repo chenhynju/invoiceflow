@@ -34,4 +34,5 @@ data/
 artifacts/
 
 .test-tools/
+apps/api/generated/
 .test-runs/

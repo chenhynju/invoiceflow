@@ -11,7 +11,7 @@
     "dev": "pnpm --parallel --filter \"./apps/*\" run dev",
     "dev:api": "pnpm --filter @invoiceflow/api run dev",
     "dev:web": "pnpm --filter @invoiceflow/web run dev",
-    "build": "pnpm -r run build",
+    "build": "pnpm db:generate && pnpm -r run build",
     "lint": "pnpm -r run lint",
     "db:generate": "pnpm --filter @invoiceflow/api exec prisma generate",
     "db:migrate": "pnpm --filter @invoiceflow/api exec prisma migrate dev",
@@ -23,7 +23,9 @@
     "test:public:http": "node scripts/public-http.cjs",
     "test:xml": "node scripts/xml-security.cjs",
     "test:concurrency": "node scripts/concurrency.cjs",
-    "test:money": "node scripts/money.cjs"
+    "test:money": "node scripts/money.cjs",
+    "test:saas": "node scripts/saas-integration.cjs",
+    "test:migration": "python scripts/migration-smoke.py"
   },
   "engines": {
     "node": ">=20"

@@ -32,7 +32,7 @@ export class UblParser implements InvoiceParser {
     add('issue_date', value(root, 'IssueDate'));
     add('due_date', value(root, 'DueDate'));
     add('vendor_name', value(legal, 'RegistrationName') ?? value(child(supplier, 'PartyName', CAC), 'Name'));
-    const vat = children(supplier, 'PartyTaxScheme', CAC).find(scheme => value(child(scheme, 'TaxScheme', CAC), 'ID') === 'VAT');
+    const vat = children(supplier, 'PartyTaxScheme', CAC).find(scheme => ['VAT', 'GST'].includes(value(child(scheme, 'TaxScheme', CAC), 'ID') ?? ''));
     add('vendor_vat_id', value(vat, 'CompanyID'));
     const address = child(supplier, 'PostalAddress', CAC);
     add('vendor_address', ['StreetName', 'BuildingNumber', 'PostalZone', 'CityName'].map(name => value(address, name)).filter(Boolean).join(' ') || undefined);
@@ -48,7 +48,10 @@ export class UblParser implements InvoiceParser {
     money('tax', decimal(text(taxes[0])));
     const terms = children(root, 'PaymentTerms', CAC).flatMap(t => children(t, 'Note', CBC)).map(t => text(t)).filter(Boolean).join('; ');
     add('payment_terms', terms || undefined);
-    if (value(root, 'CustomizationID')?.includes('urn:cen.eu:en16931:2017')) add('spec_profile', 'peppol-bis-3.0');
+    const profile = value(root, 'CustomizationID');
+    if (profile?.includes('urn:cen.eu:en16931:2017')) add('spec_profile', 'peppol-bis-3.0');
+    else if (profile?.startsWith('urn:peppol:pint:billing-1@sg-')) add('spec_profile', 'pint-sg');
+    else if (profile?.startsWith('urn:peppol:pint:billing-1@jp-')) add('spec_profile', 'pint-jp');
     add('doc_type', credit ? 'credit_note' : 'invoice');
     const lineItems = children(root, credit ? 'CreditNoteLine' : 'InvoiceLine', CAC).map((line, index) => {
       const row: ExtractedFieldRaw[] = [];

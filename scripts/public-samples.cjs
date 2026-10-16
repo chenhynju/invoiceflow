@@ -6,7 +6,7 @@ const {ValidationService}=require('../apps/api/dist/validation/validation.servic
 (async()=>{
  const root='data/public-samples';const manifest=JSON.parse(fs.readFileSync(path.join(root,'manifest.json')));
  const classifier=new ClassifierService(),forensics=new ForensicsService();const service=new ExtractionService({}, {}, {},classifier,forensics,{get:(k,d)=>k==='NODE_ENV'?'production':d});const rows=[];
- for(const sample of manifest){const buffer=fs.readFileSync(path.join(root,sample.file));assert.equal(require('node:crypto').createHash('sha256').update(buffer).digest('hex'),sample.sha256);const mime=sample.file.endsWith('.pdf')?'application/pdf':'application/xml';const row={...sample,format:classifier.classify(buffer,mime,sample.file).format};
+ for(const sample of manifest){const buffer=fs.readFileSync(path.join(root,sample.file));assert.equal(require('node:crypto').createHash('sha256').update(buffer).digest('hex'),sample.sha256);const mime=sample.file.endsWith('.pdf')?'application/pdf':sample.file.endsWith('.png')?'image/png':'application/xml';const row={...sample,format:classifier.classify(buffer,mime,sample.file).format};
  try{const result=await service.extract(buffer,mime,sample.file);row.fields=Object.fromEntries(result.fields.map(f=>[f.field,f.value]));row.lines=result.lineItems.length;row.status='parsed';
  const checks=new ValidationService({}, {}, {}).getChecks(forensics.analyze(buffer,mime,sample.file));row.failedChecks=checks.filter(c=>!c.check({fieldMap:row.fields,lineItems:result.lineItems.map(line=>({total:Number(line.find(f=>f.field==='total')?.value)}))}).passed).map(c=>c.name);
  const expected=JSON.parse(fs.readFileSync('docs/public-samples-expected.json'))[sample.file];

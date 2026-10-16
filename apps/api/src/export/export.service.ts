@@ -1,3 +1,4 @@
+import { documentWhere } from '../saas/context';
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 
@@ -8,7 +9,7 @@ export class ExportService {
   // 单文档导出
   async exportDocument(id: string, format: string) {
     const doc = await this.prisma.document.findUnique({
-      where: { id },
+      where: documentWhere({ id }),
       include: {
         fields: true,
         lineItems: { orderBy: { seq: 'asc' } },
@@ -35,7 +36,7 @@ export class ExportService {
   async exportBatch(format: string, status?: string) {
     if (!['json', 'csv'].includes(format)) throw new BadRequestException('仅支持 JSON / CSV');
     const docs = await this.prisma.document.findMany({
-      where: status ? { status: status as any } : {},
+      where: documentWhere(status ? { status: status as any } : {}),
       include: { fields: true },
     });
 

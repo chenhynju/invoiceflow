@@ -72,5 +72,35 @@
     "subtotal": "1325.00",
     "tax": "331.25",
     "total": "1656.25"
+  },
+  "JP-pint-1.xml": {
+    "subtotal": "263490.00",
+    "total": "289490.00",
+    "tax": "26000.00"
+  },
+  "JP-pint-2.xml": {
+    "subtotal": "263490.00",
+    "total": "289490.00",
+    "tax": "26000.00"
+  },
+  "JP-pint-3.xml": {
+    "subtotal": "333490.00",
+    "total": "359490.00",
+    "tax": "26000.00"
+  },
+  "SG-pint-1.xml": {
+    "subtotal": "955.00",
+    "total": "1021.85",
+    "tax": "66.85"
+  },
+  "SG-pint-2.xml": {
+    "subtotal": "955.00",
+    "total": "1021.85",
+    "tax": "66.85"
+  },
+  "SG-pint-3.xml": {
+    "subtotal": "33915.00",
+    "total": "36289.05",
+    "tax": "2374.05"
   }
 }

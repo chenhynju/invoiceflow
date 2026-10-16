@@ -14,6 +14,7 @@ import {
 import { cn, confidenceColor } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { api, getDocument, submitReview } from '@/lib/api';
+import { useSaas } from '@/components/saas-shell';
 
 // PdfPreview 内部依赖 pdfjs-dist，必须在客户端运行，禁用 SSR
 const PdfPreview = dynamic(() => import('@/components/pdf-preview'), {
@@ -132,6 +133,8 @@ function formatTime(t?: string): string {
 }
 
 export default function DocumentDetailPage() {
+  const { account, current } = useSaas();
+  const canReview = !account || ['OWNER', 'ADMIN', 'REVIEWER'].includes(current?.role ?? '');
   const params = useParams<{ id: string }>();
   const id = params?.id ?? '';
   const [doc, setDoc] = useState<ApiDocument | null>(null);
@@ -140,7 +143,7 @@ export default function DocumentDetailPage() {
   const [saving, setSaving] = useState(false);
   const [actionError, setActionError] = useState('');
   const tasks = (doc?.reviewTasks ?? []) as Array<{ id: string; status: string }>;
-  const task = tasks.find(t => t.status === 'pending');
+  const task = canReview ? tasks.find(t => t.status === 'pending') : undefined;
   async function resolveReview(resolution: string) {
     if (!task) return;
     setSaving(true); setActionError('');

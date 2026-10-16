@@ -115,5 +115,83 @@
     "url": "https://raw.githubusercontent.com/itplr-kosit/xrechnung-testsuite/master/src/test/business-cases/standard/01.01a-INVOICE_uncefact.xml",
     "sha256": "727b51982a84c9b406599a7384783570910440ed405c9bb6d918b22442636886",
     "bytes": 9622
+  },
+  {
+    "file": "JP-invoice-guide.pdf",
+    "country": "JP",
+    "url": "https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/pdf/0022009-090.pdf",
+    "sha256": "458e3f5286b6e78b0c5f8e8a65c7d809c2f0058e856c07e637033943894e3ad2",
+    "bytes": 9893404,
+    "sampleKind": "official visual example/guide"
+  },
+  {
+    "file": "SG-tax-invoice.png",
+    "country": "SG",
+    "url": "https://www.iras.gov.sg/images/default-source/uploadedimages/tax-invoice-2024.png?sfvrsn=34382403_3",
+    "sha256": "680f5c482bd3f228fa83d454556f3b952e3aa14679a251462c3ab7d363fedbf8",
+    "bytes": 94891,
+    "sampleKind": "official visual example/guide"
+  },
+  {
+    "file": "KR-tax-invoice-guide.pdf",
+    "country": "KR",
+    "url": "https://www.nts.go.kr/comm/nttFileDownload.do?fileKey=83c2db779feaf34a5ba639c9707ddad3",
+    "sha256": "bde429853b1e1277580950f559c717d4bc68d6d9df30ea3583451b9df5da5a3f",
+    "bytes": 841440,
+    "sampleKind": "official issuance guide with visual examples"
+  },
+  {
+    "file": "SG-pint-1.xml",
+    "country": "SG",
+    "url": "https://docs.peppol.eu/poac/sg/pint-sg/resources.zip",
+    "sha256": "4782349fa0a22e8280a2ae1b5521d159c5ca051578d583acb7c7979aaf6b93cf",
+    "bytes": 7892,
+    "sampleKind": "official structured example",
+    "member": "trn-invoice/example/PINT-SG INV example 08 - Factored invoice.xml"
+  },
+  {
+    "file": "SG-pint-2.xml",
+    "country": "SG",
+    "url": "https://docs.peppol.eu/poac/sg/pint-sg/resources.zip",
+    "sha256": "54dbb06ffb94a2f36e2171cf383b89edd4e00b5d3067c4d45ed2edc667db7843",
+    "bytes": 7046,
+    "sampleKind": "official structured example",
+    "member": "trn-invoice/example/PINT-SG INV example 15 - Credit card.xml"
+  },
+  {
+    "file": "SG-pint-3.xml",
+    "country": "SG",
+    "url": "https://docs.peppol.eu/poac/sg/pint-sg/resources.zip",
+    "sha256": "d69fe0d00f6a1f596224f4209386d94a803f811a14009451ce86cdf640f9eb08",
+    "bytes": 18962,
+    "sampleKind": "official structured example",
+    "member": "trn-invoice/example/PINT-SG INV example 02 - full valid invoice 1.xml"
+  },
+  {
+    "file": "JP-pint-1.xml",
+    "country": "JP",
+    "url": "https://docs.peppol.eu/poac/jp/pint-jp/resources.zip",
+    "sha256": "e398222edff070500f05e1b288ca64660716261bc8ae3e1975cc7e8270cb46dd",
+    "bytes": 15980,
+    "sampleKind": "official structured example",
+    "member": "trn-invoice/example/Japan PINT Invoice UBL Example4-SumInv2.xml"
+  },
+  {
+    "file": "JP-pint-2.xml",
+    "country": "JP",
+    "url": "https://docs.peppol.eu/poac/jp/pint-jp/resources.zip",
+    "sha256": "cb21a63cefafa69790d9d0cde40a023504ffdc130b2035a840e3c43fcd115166",
+    "bytes": 19243,
+    "sampleKind": "official structured example",
+    "member": "trn-invoice/example/Japan PINT Invoice UBL Example3-SumInv1.xml"
+  },
+  {
+    "file": "JP-pint-3.xml",
+    "country": "JP",
+    "url": "https://docs.peppol.eu/poac/jp/pint-jp/resources.zip",
+    "sha256": "beb3463557c15ad6ec5e5426ac29096473b9b1474cc529d6419051ca52697068",
+    "bytes": 21593,
+    "sampleKind": "official structured example",
+    "member": "trn-invoice/example/Japan PINT Invoice UBL Example9-SumInv1 and O.xml"
   }
 ]
