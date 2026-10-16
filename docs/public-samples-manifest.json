@@ -101,5 +101,19 @@
     "url": "https://www.kirklees.gov.uk/beta/business-with-the-council/pdf/exampleInvoiceNonVAT.pdf",
     "sha256": "a2c886a87e8239d83d4597f6281f333695fbe5c8f070391714919118a4356ad2",
     "bytes": 22325
+  },
+  {
+    "file": "IT-fatturapa.xml",
+    "country": "IT",
+    "url": "https://www.fatturapa.gov.it/export/documenti/fatturapa/v1.2/IT01234567890_FPR01.xml",
+    "sha256": "73e61f2f71ca83937fdc2b64dfa71e45f025087b44ad73d835d8c080dc70b286",
+    "bytes": 4385
+  },
+  {
+    "file": "DE-cii.xml",
+    "country": "DE",
+    "url": "https://raw.githubusercontent.com/itplr-kosit/xrechnung-testsuite/master/src/test/business-cases/standard/01.01a-INVOICE_uncefact.xml",
+    "sha256": "727b51982a84c9b406599a7384783570910440ed405c9bb6d918b22442636886",
+    "bytes": 9622
   }
 ]

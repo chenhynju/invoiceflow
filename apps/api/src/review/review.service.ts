@@ -6,7 +6,7 @@ export class ReviewService {
   constructor(private readonly prisma: PrismaService) {}
   async getQueue() {
     const order: Record<string, number> = { high: 0, medium: 1, low: 2 };
-    const tasks = await this.prisma.reviewTask.findMany({ where: { status: 'pending' }, include: { document: true }, orderBy: { createdAt: 'asc' } });
+    const tasks = await this.prisma.reviewTask.findMany({ where: { status: 'pending' }, include: { document: { include: { fields: { where: { fieldName: { in: ['vendor_name', 'total', 'currency'] } } } } } }, orderBy: { createdAt: 'asc' } });
     return tasks.sort((a, b) => (order[a.priority] ?? 9) - (order[b.priority] ?? 9));
   }
   async getById(id: string) {
@@ -21,9 +21,10 @@ export class ReviewService {
       if (!task) throw new NotFoundException('复核任务不存在');
       if (task.status !== 'pending') throw new ConflictException('任务已结束');
       if (resolution === 'corrected' && !task.corrections.length) throw new BadRequestException('请先保存字段修正');
+      const document = await tx.document.updateMany({ where: { id: task.documentId, status: 'needs_review' }, data: { status: resolution === 'rejected' ? 'rejected' : 'approved' } });
+      if (!document.count) throw new ConflictException('文档状态已改变，请刷新后重试');
       const claimed = await tx.reviewTask.updateMany({ where: { id, status: 'pending' }, data: { status: 'resolved', resolution, assignedTo, resolvedAt: new Date() } });
       if (!claimed.count) throw new ConflictException('任务已结束');
-      await tx.document.update({ where: { id: task.documentId }, data: { status: resolution === 'rejected' ? 'rejected' : 'approved' } });
       await tx.processingLog.create({ data: { documentId: task.documentId, stage: 'review', status: 'success', metadata: JSON.stringify({ resolution, assignedTo }) } });
       return tx.reviewTask.findUnique({ where: { id } });
     });
@@ -31,9 +32,13 @@ export class ReviewService {
   async saveCorrections(id: string, corrections: Array<{fieldName: string; originalValue?: string; correctedValue: string; originalConfidence?: number}>) {
     if (!Array.isArray(corrections) || !corrections.length || corrections.length > 100 || corrections.some(c => !c || typeof c.fieldName !== 'string' || typeof c.correctedValue !== 'string' || c.correctedValue.length > 10000)) throw new BadRequestException('无效修正数据');
     return this.prisma.$transaction(async tx => {
-      const task = await tx.reviewTask.findUnique({ where: { id } });
+      const task = await tx.reviewTask.findUnique({ where: { id }, include: { document: { select: { updatedAt: true } } } });
       if (!task) throw new NotFoundException('复核任务不存在');
       if (task.status !== 'pending') throw new ConflictException('任务已结束');
+      // Touch the parent version in the same transaction as corrections. A validation
+      // that read older fields must fail its optimistic version check.
+      const document = await tx.document.updateMany({ where: { id: task.documentId, status: 'needs_review', updatedAt: task.document.updatedAt }, data: { status: 'needs_review', updatedAt: new Date(Math.max(Date.now(), task.document.updatedAt.getTime() + 1)) } });
+      if (!document.count) throw new ConflictException('文档状态已改变，请刷新后重试');
       const records = [];
       for (const c of corrections) {
         const where = { documentId_fieldName: { documentId: task.documentId, fieldName: c.fieldName } };

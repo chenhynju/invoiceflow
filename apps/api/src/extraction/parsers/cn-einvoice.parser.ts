@@ -1,3 +1,4 @@
+import { parseXml } from './safe-xml';
 import type { InvoiceParser } from './invoice-parser.interface';
 import type { OcrResult, ExtractedFieldRaw } from '../ocr-provider.interface';
 import { DocumentFormat } from '@invoiceflow/shared';
@@ -13,6 +14,7 @@ export class CnEInvoiceParser implements InvoiceParser {
   readonly format = DocumentFormat.CN_EINVOICE_XML;
 
   async parse(file: Buffer, _filename: string): Promise<OcrResult> {
+    if (parseXml(file).name !== 'EInvoice') throw new Error('Unsupported XML root');
     const xml = file.toString('utf-8');
 
     const get = (tag: string, scope?: string): string | null => {

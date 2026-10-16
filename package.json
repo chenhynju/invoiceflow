@@ -20,7 +20,10 @@
     "test:regression": "pnpm --filter @invoiceflow/api build && node scripts/regression.cjs",
     "test:boundary": "node scripts/boundary.cjs",
     "test:public": "node scripts/public-samples.cjs",
-    "test:public:http": "node scripts/public-http.cjs"
+    "test:public:http": "node scripts/public-http.cjs",
+    "test:xml": "node scripts/xml-security.cjs",
+    "test:concurrency": "node scripts/concurrency.cjs",
+    "test:money": "node scripts/money.cjs"
   },
   "engines": {
     "node": ">=20"

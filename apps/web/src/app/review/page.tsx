@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { FileText, AlertCircle, Loader2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { getReviewQueue } from '@/lib/api';
+import { formatMoney } from '@/lib/money';
 
 // API 返回的复核任务结构：{ id, document, priority, status, ... }
 interface ReviewDocument {
@@ -11,6 +12,8 @@ interface ReviewDocument {
   filename?: string;
   vendor?: string;
   total?: number;
+  currency?: string;
+  fields?: Array<{ fieldName: string; fieldValue: string }>;
   overallConfidence?: number;
   confidence?: number;
   reason?: string;
@@ -50,8 +53,10 @@ const DEFAULT_PRIORITY = { variant: 'secondary' as const, label: '低优先级' 
 function normalize(task: ReviewTask) {
   const doc = task.document ?? {};
   const filename = task.filename ?? doc.filename ?? '未知文件';
-  const vendor = task.vendor ?? doc.vendor ?? '-';
-  const total = task.total ?? doc.total ?? 0;
+  const fields = Object.fromEntries((doc.fields ?? []).map(field => [field.fieldName, field.fieldValue]));
+  const vendor = task.vendor ?? doc.vendor ?? fields.vendor_name ?? '-';
+  const total = task.total ?? doc.total ?? (fields.total === undefined ? null : Number(fields.total));
+  const currency = doc.currency ?? fields.currency;
   const confidence = task.confidence ?? doc.overallConfidence ?? doc.confidence ?? 0;
   const reason =
     task.reason ??
@@ -59,7 +64,7 @@ function normalize(task: ReviewTask) {
     '需要人工复核';
   const priority = (task.priority ?? 'low').toLowerCase();
   const documentId = task.documentId ?? doc.id ?? task.id;
-  return { filename, vendor, total, confidence, reason, priority, documentId };
+  return { filename, vendor, total, currency, confidence, reason, priority, documentId };
 }
 
 export default function ReviewPage() {
@@ -157,9 +162,7 @@ export default function ReviewPage() {
                       <dd className="text-right font-medium">{item.vendor}</dd>
                       <dt className="text-muted-foreground">金额</dt>
                       <dd className="text-right font-medium tabular-nums">
-                        {item.total > 0
-                          ? `¥${Number(item.total).toLocaleString('zh-CN', { minimumFractionDigits: 2 })}`
-                          : '-'}
+                        {formatMoney(item.total, item.currency)}
                       </dd>
                       <dt className="text-muted-foreground">置信度</dt>
                       <dd className="text-right tabular-nums">

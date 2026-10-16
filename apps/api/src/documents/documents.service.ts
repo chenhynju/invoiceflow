@@ -107,7 +107,7 @@ export class DocumentsService {
         include: {
           fields: {
             where: {
-              fieldName: { in: ['vendor_name', 'total', 'invoice_number'] },
+              fieldName: { in: ['vendor_name', 'total', 'invoice_number', 'currency', 'doc_type'] },
             },
           },
         },
@@ -126,6 +126,8 @@ export class DocumentsService {
         ...rest,
         vendor: fieldMap.vendor_name || '—',
         total: fieldMap.total ? parseFloat(fieldMap.total) : null,
+        currency: fieldMap.currency ?? null,
+        documentType: fieldMap.doc_type ?? null,
         invoiceNumber: fieldMap.invoice_number || '—',
       };
     });

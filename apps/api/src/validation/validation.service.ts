@@ -58,52 +58,40 @@ export class ValidationService {
     const forensic = this.forensics.analyze(fileBuffer, doc.mimeType, doc.filename);
     this.logger.log(`[${documentId}] forensics risk=${forensic.overallRisk.toFixed(2)}`);
 
-    // 逐项执行校验
     const checks = this.getChecks(forensic);
-    const results: any[] = [];
-
-    for (const check of checks) {
+    const evaluated = checks.map(check => {
       const result = check.check({ ...doc, fieldMap });
-      const severity = result.severity ?? check.severity;
-      const record = await this.prisma.validationResult.create({
-        data: {
-          documentId,
-          checkName: check.name,
-          passed: result.passed,
-          severity,
-          message: result.message,
-          metadata: result.metadata ? JSON.stringify(result.metadata) : null,
-        },
-      });
-      results.push(record);
-    }
-
-    // 综合判定
-    const hasError = results.some((r) => r.severity === 'error' && !r.passed);
-    const hasWarning = results.some((r) => r.severity === 'warning' && !r.passed);
-    const overallConfidence = doc.overallConfidence ?? 0;
-
-    let nextStatus: string;
-    if (hasError || overallConfidence < this.reviewThreshold) {
-      nextStatus = 'needs_review';
-      // 自动创建复核任务
-      await this.createReviewTask(documentId, 'high');
-    } else if (hasWarning) {
-      nextStatus = 'needs_review';
-      await this.createReviewTask(documentId, 'medium');
-    } else if (overallConfidence >= this.stpThreshold) {
-      nextStatus = 'approved';
-    } else {
-      nextStatus = 'needs_review';
-      await this.createReviewTask(documentId, 'low');
-    }
-
-    await this.prisma.document.update({
-      where: { id: documentId },
-      data: { status: nextStatus as any },
+      return { documentId, checkName: check.name, passed: result.passed,
+        severity: result.severity ?? check.severity, message: result.message,
+        metadata: result.metadata ? JSON.stringify(result.metadata) : null };
     });
-
-    return { documentId, status: nextStatus, results };
+    const hasError = evaluated.some(r => r.severity === 'error' && !r.passed);
+    const hasWarning = evaluated.some(r => r.severity === 'warning' && !r.passed);
+    const confidence = doc.overallConfidence ?? 0;
+    return this.prisma.$transaction(async tx => {
+      // First write acquires the SQLite writer lock. It also detects corrections
+      // committed while file analysis ran; all other validation writes roll back.
+      const claimed = await tx.document.updateMany({
+        where: { id: documentId, status: doc.status, updatedAt: doc.updatedAt },
+        data: { status: doc.status, updatedAt: new Date(Math.max(Date.now(), doc.updatedAt.getTime() + 1)) },
+      });
+      if (!claimed.count) throw new ConflictException('文档已改变，请刷新后重试');
+      const pending = await tx.reviewTask.findFirst({ where: { documentId, status: 'pending' }, include: { corrections: true } });
+      const needsReview = hasError || hasWarning || confidence < this.stpThreshold || !!pending?.corrections.length;
+      const nextStatus = needsReview ? 'needs_review' : 'approved';
+      const priority = hasError || confidence < this.reviewThreshold ? 'high' : hasWarning ? 'medium' : 'low';
+      await tx.validationResult.deleteMany({ where: { documentId } });
+      const results = [];
+      for (const data of evaluated) results.push(await tx.validationResult.create({ data }));
+      if (needsReview) {
+        if (pending) await tx.reviewTask.update({ where: { id: pending.id }, data: { priority } });
+        else await tx.reviewTask.create({ data: { documentId, priority, status: 'pending' } });
+      } else if (pending) {
+        await tx.reviewTask.update({ where: { id: pending.id }, data: { status: 'resolved', resolution: 'auto_approved', resolvedAt: new Date() } });
+      }
+      await tx.document.update({ where: { id: documentId }, data: { status: nextStatus } });
+      return { documentId, status: nextStatus, results };
+    });
   }
 
   // 查看校验结果
@@ -117,6 +105,11 @@ export class ValidationService {
   // 校验检查项定义
   private getChecks(forensic: ForensicReport): ValidationCheck[] {
     return [
+      {
+        name: 'document_kind',
+        severity: 'warning',
+        check: ({ fieldMap }) => ({ passed: fieldMap.doc_type !== 'credit_note', message: fieldMap.doc_type === 'credit_note' ? '贷项通知单需人工确认金额方向与业务归属' : '文档类型检查通过' }),
+      },
       // 文件取证：伪造/篡改风险
       {
         name: 'fraud_score',
@@ -273,16 +266,4 @@ export class ValidationService {
     ];
   }
 
-  // 创建复核任务
-  private async createReviewTask(documentId: string, priority: string) {
-    const existing = await this.prisma.reviewTask.findFirst({ where: { documentId, status: 'pending' } });
-    if (existing) return this.prisma.reviewTask.update({ where: { id: existing.id }, data: { priority } });
-    return this.prisma.reviewTask.create({
-      data: {
-        documentId,
-        priority: priority as any,
-        status: 'pending',
-      },
-    });
-  }
 }

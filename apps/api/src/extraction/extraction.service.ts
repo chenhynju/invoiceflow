@@ -1,3 +1,4 @@
+import type { Prisma } from '@prisma/client';
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../prisma/prisma.service';
@@ -133,25 +134,13 @@ export class ExtractionService implements OcrProvider {
         });
       }
 
-      // 存字段 + 行项目
-      await this.saveFields(documentId, result.fields, isStructured ? 'xml_parse' : 'ocr');
-      await this.saveLineItems(documentId, result.lineItems);
-
-      // 计算综合置信度：结构化恒 1.0，OCR 按实际
-      const avgConfidence = isStructured
-        ? 1.0
-        : this.computeOverallConfidence(result.fields, result.lineItems);
-
-      // 更新文档记录：写入 format
-      await this.prisma.document.update({
-        where: { id: documentId },
-        data: {
-          status: 'extracted',
-          overallConfidence: avgConfidence,
-          pageCount: result.pages.length,
-          // SQLite 不支持 JSON/enum 列的灵活更新，用 sourceType 字段复用存储 format
-          // 注：当前 schema 的 sourceType 是 String，可自由写
-        },
+      const avgConfidence = isStructured ? 1.0 : this.computeOverallConfidence(result.fields, result.lineItems);
+      await this.prisma.$transaction(async tx => {
+        await this.saveFields(documentId, result.fields, isStructured ? 'xml_parse' : 'ocr', tx);
+        await this.saveLineItems(documentId, result.lineItems, tx);
+        await tx.document.update({ where: { id: documentId }, data: {
+          status: 'extracted', overallConfidence: avgConfidence, pageCount: result.pages.length,
+        } });
       });
       await this.logStage(documentId, 'extract', 'success', undefined, {
         overallConfidence: avgConfidence,
@@ -163,8 +152,8 @@ export class ExtractionService implements OcrProvider {
 
       this.logger.log(`Extraction complete: ${documentId} (confidence: ${avgConfidence.toFixed(2)}, structured: ${isStructured})`);
     } catch (err) {
-      await this.prisma.document.update({
-        where: { id: documentId },
+      await this.prisma.document.updateMany({
+        where: { id: documentId, status: { in: ['processing', 'extracted'] } },
         data: { status: 'error' },
       });
       await this.logStage(documentId, 'extract', 'failed', String(err));
@@ -181,10 +170,10 @@ export class ExtractionService implements OcrProvider {
     }
   }
 
-  private async saveFields(documentId: string, fields: OcrResult['fields'], source: 'ocr' | 'xml_parse') {
-    await this.prisma.extractedField.deleteMany({ where: { documentId } });
+  private async saveFields(documentId: string, fields: OcrResult['fields'], source: 'ocr' | 'xml_parse', tx: Prisma.TransactionClient) {
+    await tx.extractedField.deleteMany({ where: { documentId } });
     for (const f of fields) {
-      await this.prisma.extractedField.create({
+      await tx.extractedField.create({
         data: {
           documentId,
           fieldName: f.field,
@@ -201,14 +190,14 @@ export class ExtractionService implements OcrProvider {
     }
   }
 
-  private async saveLineItems(documentId: string, lineItems: ExtractedFieldRaw[][]) {
-    await this.prisma.lineItem.deleteMany({ where: { documentId } });
+  private async saveLineItems(documentId: string, lineItems: ExtractedFieldRaw[][], tx: Prisma.TransactionClient) {
+    await tx.lineItem.deleteMany({ where: { documentId } });
     for (let i = 0; i < lineItems.length; i++) {
       const row = lineItems[i];
       const fieldMap: Record<string, ExtractedFieldRaw> = {};
       for (const f of row) fieldMap[f.field] = f;
 
-      await this.prisma.lineItem.create({
+      await tx.lineItem.create({
         data: {
           documentId,
           seq: i + 1,

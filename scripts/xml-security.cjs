@@ -1,0 +1,27 @@
+const assert = require('node:assert/strict');
+const { parseXml } = require('../apps/api/dist/extraction/parsers/safe-xml');
+const { UblParser } = require('../apps/api/dist/extraction/parsers/ubl.parser');
+const { ClassifierService } = require('../apps/api/dist/classifier/classifier.service');
+const I='urn:oasis:names:specification:ubl:schema:xsd:Invoice-2';
+const A='urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2';
+const B='urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2';
+const wrap=body=>`<Invoice xmlns="${I}" xmlns:a="${A}" xmlns:b="${B}">${body}</Invoice>`;
+const parser=new UblParser();
+const parse=async xml=>Object.fromEntries((await parser.parse(Buffer.from(xml),'edge.xml')).fields.map(f=>[f.field,f.value]));
+(async()=>{
+ for(const invalid of ['<!DOCTYPE Invoice [<!ENTITY x "boom">]><Invoice/>','<a><b></a>','<a/><b/>','<a>&missing;</a>','<p:a/>','<a>'+ '<b>'.repeat(65)+'</b>'.repeat(65)+'</a>']) assert.throws(()=>parseXml(Buffer.from(invalid)));
+ assert.throws(()=>parseXml(Buffer.from([0xff,0xfe,0xff])));
+ assert.throws(()=>parseXml(Buffer.from('<?xml version="1.0" encoding="ISO-8859-1"?><a/>')));
+ assert.throws(()=>parseXml(Buffer.alloc(10*1024*1024+1)));
+ assert.throws(()=>parseXml(Buffer.from('<a>'+'<b/>'.repeat(100001)+'</a>')));
+ const normal=wrap('<b:ID>ROOT-1</b:ID><a:AccountingSupplierParty><a:Party><a:PartyLegalEntity><b:RegistrationName>A &amp; B <![CDATA[<Books>]]></b:RegistrationName></a:PartyLegalEntity><a:PartyTaxScheme><b:CompanyID>WRONG</b:CompanyID><a:TaxScheme><b:ID>OTHER</b:ID></a:TaxScheme></a:PartyTaxScheme><a:PartyTaxScheme><b:CompanyID>RIGHT</b:CompanyID><a:TaxScheme><b:ID>VAT</b:ID></a:TaxScheme></a:PartyTaxScheme></a:Party></a:AccountingSupplierParty>');
+ const fields=await parse(normal);assert.equal(fields.invoice_number,'ROOT-1');assert.equal(fields.vendor_name,'A & B <Books>');assert.equal(fields.vendor_vat_id,'RIGHT');
+ assert.equal((await parse(wrap('<a:InvoiceLine><b:ID>LINE-ID</b:ID></a:InvoiceLine>'))).invoice_number,undefined);
+ assert.equal((await parse(wrap('<ID xmlns="urn:attacker">SPOOF</ID>'))).invoice_number,undefined);
+ await assert.rejects(()=>parse(wrap('<b:ID>A</b:ID><b:ID>B</b:ID>')));
+ await assert.rejects(()=>parse(wrap('<b:DocumentCurrencyCode>EUR</b:DocumentCurrencyCode><a:LegalMonetaryTotal><b:TaxInclusiveAmount currencyID="USD">10</b:TaxInclusiveAmount></a:LegalMonetaryTotal>')));
+ const taxes=await parse(wrap('<b:DocumentCurrencyCode>EUR</b:DocumentCurrencyCode><a:TaxTotal><b:TaxAmount currencyID="USD">999</b:TaxAmount></a:TaxTotal><a:TaxTotal><b:TaxAmount currencyID="EUR">20</b:TaxAmount></a:TaxTotal>'));assert.equal(taxes.tax,'20.00');
+ await assert.rejects(()=>parser.parse(Buffer.from(wrap('<a:InvoiceLine><b:LineExtensionAmount>10oops</b:LineExtensionAmount></a:InvoiceLine>')),'bad.xml'));
+ assert.equal(new ClassifierService().classify(Buffer.from('<Unknown><!-- '+I+' --></Unknown>'),'application/xml','fake.xml').format,'unknown');
+ console.log('PASS strict XML: malformed, DTD, encoding, limits, namespace spoofing, scoped IDs/VAT, duplicate fields, entities/CDATA, currency and line numbers');
+})().catch(e=>{console.error(e);process.exit(1)});

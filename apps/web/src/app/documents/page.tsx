@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Plus, FileText, Loader2, AlertCircle } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { getDocuments } from '@/lib/api';
+import { formatMoney } from '@/lib/money';
 
 // API 返回的单条文档结构（按需选取展示字段）
 interface ApiDocument {
@@ -14,6 +15,8 @@ interface ApiDocument {
   confidence?: number;
   vendor?: string;
   total?: number;
+  currency?: string;
+  documentType?: string;
   createdAt?: string;
   [key: string]: unknown;
 }
@@ -150,6 +153,7 @@ export default function DocumentsPage() {
                       >
                         <FileText className="h-4 w-4 text-muted-foreground" />
                         {doc.filename}
+                        {doc.documentType === 'credit_note' && <Badge variant="warning">贷项通知单</Badge>}
                       </Link>
                     </td>
                     <td className="px-4 py-3">
@@ -170,9 +174,7 @@ export default function DocumentsPage() {
                     </td>
                     <td className="px-4 py-3 text-muted-foreground">{doc.vendor || '-'}</td>
                     <td className="px-4 py-3 text-right tabular-nums">
-                      {doc.total && doc.total > 0
-                        ? `¥${Number(doc.total).toLocaleString('zh-CN', { minimumFractionDigits: 2 })}`
-                        : '-'}
+                      {formatMoney(doc.total, doc.currency)}
                     </td>
                     <td className="px-4 py-3 text-muted-foreground">{formatTime(doc.createdAt)}</td>
                   </tr>

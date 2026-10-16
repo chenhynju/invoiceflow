@@ -8,7 +8,7 @@ const fs=require('node:fs/promises');
  const a=new StorageService(config);await a.onModuleInit();const file=await a.put(Buffer.from('persistent'),'application/xml','test.xml');
  const b=new StorageService(config);await b.onModuleInit();assert.equal((await b.get(file.storageKey)).toString(),'persistent');await assert.rejects(()=>b.get('../.env'));await b.delete(file.storageKey);
  let documentStatus;const records=[];const task={id:'task',documentId:'doc',status:'pending',corrections:[{}]};
- const tx={reviewTask:{findUnique:async()=>task,updateMany:async()=>({count:1})},document:{update:async({data})=>{documentStatus=data.status}},processingLog:{create:async r=>records.push(r)}};
+ const tx={reviewTask:{findUnique:async()=>task,updateMany:async()=>({count:1})},document:{updateMany:async({data})=>{documentStatus=data.status;return {count:1}}},processingLog:{create:async r=>records.push(r)}};
  const review=new ReviewService({$transaction:fn=>fn(tx)});await review.resolve('task','corrected');assert.equal(documentStatus,'approved');assert.equal(records.length,1);await assert.rejects(()=>review.resolve('task','bogus'));
  task.status='resolved';await assert.rejects(()=>review.resolve('task','approved'));
  const doc={id:'doc',filename:'a',fields:[{fieldName:'vendor',fieldValue:'=HYPERLINK("bad")',confidence:1,source:'xml_parse'}],lineItems:[{seq:1,quantity:0,unitPrice:0,total:0}],validationResults:[]};

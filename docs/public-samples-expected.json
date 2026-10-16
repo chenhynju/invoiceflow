@@ -58,5 +58,19 @@
     "total": "7125.00",
     "tax": "1225.00",
     "line_extension_amount": "5900.00"
+  },
+  "IT-fatturapa.xml": {
+    "subtotal": "5.00",
+    "tax": "1.10"
+  },
+  "DE-cii.xml": {
+    "subtotal": "314.86",
+    "tax": "22.04",
+    "total": "336.90"
+  },
+  "peppol-3.xml": {
+    "subtotal": "1325.00",
+    "tax": "331.25",
+    "total": "1656.25"
   }
 }

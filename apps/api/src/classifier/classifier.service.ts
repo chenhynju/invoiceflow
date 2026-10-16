@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { parseXml } from '../extraction/parsers/safe-xml';
 
 // 从 shared 包导入，路径相对于编译后结构（dev 用相对路径引用源）
 import { DocumentFormat, ClassificationResult } from '@invoiceflow/shared';
@@ -29,7 +30,7 @@ export class ClassifierService {
 
     // 1. XML 文件（含 .p7m 签名变体）
     if (mimeType.includes('xml') || lower.endsWith('.xml')) {
-      return this.classifyXml(file.toString('utf-8'));
+      return this.classifyXml(file);
     }
 
     // 意大利 FatturaPA 签名格式
@@ -70,57 +71,23 @@ export class ClassifierService {
   // ------------------------------------------------------------------
   // XML 分类：读根元素命名空间 + 特征字段
   // ------------------------------------------------------------------
-  private classifyXml(xml: string): ClassificationResult {
-    // 截取头部，避免大文件全量正则
-    const head = xml.slice(0, 4096);
-
-    // UBL 2.1（Peppol / EN 16931 / 新加坡 InvoiceNow）
-    if (head.includes('urn:oasis:names:specification:ubl:schema:xsd:Invoice-2')) {
-      // Peppol BIS 3.0 特征：CustomizationID 引用 EN 16931 规范
-      const isPeppol = xml.includes('urn:cen.eu:en16931:2017');
-      return {
-        format: DocumentFormat.UBL,
-        signal: `namespace:ubl-2${isPeppol ? ' + peppol-bis-3.0' : ''}`,
-        certainty: 1.0,
-      };
+  private classifyXml(file: Buffer): ClassificationResult {
+    const root = parseXml(file);
+    if ((root.name === 'Invoice' && root.uri === 'urn:oasis:names:specification:ubl:schema:xsd:Invoice-2') ||
+        (root.name === 'CreditNote' && root.uri === 'urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2')) {
+      return { format: DocumentFormat.UBL, signal: `xml-root:${root.name}`, certainty: 1 };
     }
-
-    // UN/CEFACT CII（XRechnung / ZUGFeRD XML 部分 / Chorus Pro）
-    if (
-      head.includes('CrossIndustryInvoice') &&
-      head.includes('urn:un:unece:uncefact:data:standard')
-    ) {
-      return {
-        format: DocumentFormat.CII,
-        signal: 'namespace:uncefact-crossindustryinvoice',
-        certainty: 1.0,
-      };
+    if (root.name === 'CrossIndustryInvoice' && root.uri === 'urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100') {
+      return { format: DocumentFormat.CII, signal: 'xml-root:CrossIndustryInvoice', certainty: 1 };
     }
-
-    // 意大利 FatturaPA（官方命名空间 ivaservizi.agenziaentrate.gov.it，根元素 p:FatturaElettronica）
-    if (
-      head.includes('ivaservizi.agenziaentrate.gov.it') ||
-      head.includes('FatturaElettronica') ||
-      head.includes('fatturapa.gov.it')
-    ) {
-      return {
-        format: DocumentFormat.FATTURAPA,
-        signal: 'namespace:fatturapa (agenziaentrate)',
-        certainty: 1.0,
-      };
+    if (root.name === 'FatturaElettronica' && root.uri.includes('ivaservizi.agenziaentrate.gov.it')) {
+      return { format: DocumentFormat.FATTURAPA, signal: 'xml-root:FatturaElettronica', certainty: 1 };
     }
-
-    // 中国数电票 XML：根元素 <EInvoice>，无命名空间，含 20 位发票号码
-    if (this.looksLikeCnEInvoice(xml)) {
-      return {
-        format: DocumentFormat.CN_EINVOICE_XML,
-        signal: 'cn-einvoice-xml: <EInvoice> root + 20-digit number',
-        certainty: 1.0,
-      };
+    if (root.name === 'EInvoice' && root.uri === '') {
+      return { format: DocumentFormat.CN_EINVOICE_XML, signal: 'xml-root:EInvoice', certainty: 1 };
     }
+    return { format: DocumentFormat.UNKNOWN, signal: 'xml:unrecognized root', certainty: 0.3 };
 
-    // 通用 XML 但认不出具体规格
-    return { format: DocumentFormat.UNKNOWN, signal: 'xml:unrecognized namespace', certainty: 0.3 };
   }
 
   // ------------------------------------------------------------------

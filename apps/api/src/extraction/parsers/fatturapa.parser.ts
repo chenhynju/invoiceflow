@@ -1,3 +1,4 @@
+import { parseXml, decimal } from './safe-xml';
 import type { InvoiceParser } from './invoice-parser.interface';
 import type { OcrResult, ExtractedFieldRaw } from '../ocr-provider.interface';
 import { DocumentFormat } from '@invoiceflow/shared';
@@ -13,12 +14,8 @@ export class FatturaPaParser implements InvoiceParser {
   readonly format = DocumentFormat.FATTURAPA;
 
   async parse(file: Buffer, _filename: string): Promise<OcrResult> {
-    let xml = file.toString('utf-8');
-
-    // 简单 .p7m 剥离：找第一个 <?xml 声明前的内容丢弃
-    // 注：完整 CMS 解析需 forge 库，此处做粗剥离
-    const xmlStart = xml.indexOf('<?xml');
-    if (xmlStart > 0) xml = xml.slice(xmlStart);
+    if (parseXml(file).name !== 'FatturaElettronica') throw new Error('Unsupported XML root');
+    const xml = file.toString('utf-8');
 
     const get = (tag: string, scope?: string): string | null => {
       const src = scope ?? xml;
@@ -52,7 +49,8 @@ export class FatturaPaParser implements InvoiceParser {
     const issueDate = get('Data', datiGen);
     const docType = get('TipoDocumento', datiGen); // TD01=发票, TD04=贷方通知单
     const currency = get('Divisa', datiGen) || 'EUR';
-    const total = parseFloat(get('ImportoTotaleDocumento', datiGen) ?? '0');
+    const totalValue = decimal(get('ImportoTotaleDocumento', datiGen) ?? undefined);
+    const total = totalValue === undefined ? undefined : Number(totalValue);
 
     // 汇总金额（从 DatiBeniServizi 块内提取）
     const datiPag = block('DatiPagamento', body);
@@ -68,7 +66,7 @@ export class FatturaPaParser implements InvoiceParser {
       const qty = get('Quantita', lb) || '1';
       const unitPrice = parseFloat(get('PrezzoUnitario', lb) ?? '0');
       const lineTotal = parseFloat(get('PrezzoTotale', lb) ?? '0');
-      const lineTax = parseFloat(get('Imposta', lb) ?? '0');
+      const lineTax = 0; // Tax is reported in DatiRiepilogo, not DettaglioLinee.
       subtotal += lineTotal;
       tax += lineTax;
       lineItems.push([
@@ -80,6 +78,9 @@ export class FatturaPaParser implements InvoiceParser {
       ]);
     });
 
+    const summaries = body.match(/<(?:\w+:)?DatiRiepilogo\b[^>]*>[\s\S]*?<\/(?:\w+:)?DatiRiepilogo>/gi) ?? [];
+    const taxValues = summaries.map(summary => decimal(get('Imposta', summary) ?? undefined));
+    const actualTax = taxValues.length && taxValues.every(value => value !== undefined) ? taxValues.reduce((sum, value) => sum + Number(value), 0) : undefined;
     const fields: ExtractedFieldRaw[] = [];
     if (invoiceNumber) fields.push({ field: 'invoice_number', value: invoiceNumber, confidence: 1.0 });
     if (issueDate) fields.push({ field: 'issue_date', value: issueDate, confidence: 1.0 });
@@ -87,8 +88,8 @@ export class FatturaPaParser implements InvoiceParser {
     if (vendorVat) fields.push({ field: 'vendor_vat_id', value: vendorVat, confidence: 1.0 });
     if (customerName) fields.push({ field: 'customer_name', value: customerName, confidence: 1.0 });
     fields.push({ field: 'subtotal', value: subtotal.toFixed(2), confidence: 1.0 });
-    fields.push({ field: 'tax', value: tax.toFixed(2), confidence: 1.0 });
-    fields.push({ field: 'total', value: total.toFixed(2), confidence: 1.0 });
+    if (actualTax !== undefined) fields.push({ field: 'tax', value: actualTax.toFixed(2), confidence: 1.0 });
+    if (total !== undefined) fields.push({ field: 'total', value: total.toFixed(2), confidence: 1.0 });
     if (currency) fields.push({ field: 'currency', value: currency, confidence: 1.0 });
     if (docType) fields.push({ field: 'doc_type', value: docType, confidence: 1.0 });
     if (paymentTerms) fields.push({ field: 'payment_terms', value: paymentTerms, confidence: 1.0 });

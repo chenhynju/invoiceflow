@@ -29,3 +29,6 @@ Official sources: https://docs.peppol.eu/poacc/billing/3.0/ ; https://github.com
 5. Browser journey, load/resource limits, backup/restore, production release verification remain outstanding.
 
 This round's source changes have not been deployed. Prior production release remains unchanged. A one-shot continuation was created for 2026-10-16 11:24 America/Tijuana (automation invoiceflow).
+
+## Continuation
+See [2026-10-16 continuation](CONTINUATION-2026-10-16.md) for namespace-safe UBL/CreditNote, transactional validation/extraction, 15 public samples and browser review acceptance. These are local changes, not a new production deployment.
