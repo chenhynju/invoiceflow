@@ -107,6 +107,11 @@ export class ValidationService {
   private getChecks(forensic: ForensicReport): ValidationCheck[] {
     return [
       {
+        name: 'text_extraction_quality', severity: 'warning',
+        check: ({ extractionMetadata }) => ({ passed: !extractionMetadata,
+          message: extractionMetadata ? '视觉 OCR 与自动字段需对照原件人工复核；真实性未验证' : '结构化解析；真实性仍需独立查验' }),
+      },
+      {
         name: 'document_kind',
         severity: 'warning',
         check: ({ fieldMap }) => ({ passed: fieldMap.doc_type !== 'credit_note', message: fieldMap.doc_type === 'credit_note' ? '贷项通知单需人工确认金额方向与业务归属' : '文档类型检查通过' }),
@@ -135,7 +140,7 @@ export class ValidationService {
           }
           return {
             passed: true,
-            message: `文件取证正常（风险 ${risk.toFixed(2)}）`,
+            message: `已执行有限的文件元数据检查（风险 ${risk.toFixed(2)}），不代表真实性已验证`,
             metadata: forensic,
           };
         },
@@ -144,6 +149,7 @@ export class ValidationService {
         name: 'amount_sum',
         severity: 'error',
         check: ({ fieldMap, lineItems }) => {
+          if (!lineItems.length) return { passed: false, severity: 'warning', message: '未可靠提取行项目，请对照原件人工复核' };
           // UBL line extension excludes document-level allowances/charges.
           const subtotal = amount(fieldMap.line_extension_amount ?? fieldMap.subtotal);
           const sum = lineItems.reduce((s: number, i: any) => s + (Number.isFinite(i.total) ? i.total : NaN), 0);
@@ -162,6 +168,7 @@ export class ValidationService {
           const subtotal = amount(fieldMap.subtotal);
           const tax = amount(fieldMap.tax);
           const total = amount(fieldMap.total);
+          if (![subtotal,tax,total].every(Number.isFinite)) return { passed: false, severity: 'warning', message: '金额字段不完整，无法核对小计、税额与总额' };
           const expected = subtotal + tax;
           const diff = Math.abs(expected - total);
           return {

@@ -62,6 +62,9 @@ export class ExportService {
         filename: doc.filename,
         status: doc.status,
         confidence: doc.overallConfidence,
+        rawText: doc.rawText ?? null,
+        textExtraction: doc.extractionMetadata ? JSON.parse(doc.extractionMetadata) : null,
+        authenticity: { status: 'not_verified', reason: '未执行税务机关查验或可信签名验证' },
         fields: fieldMap,
         lineItems: doc.lineItems,
         validation: doc.validationResults.map((v: any) => ({

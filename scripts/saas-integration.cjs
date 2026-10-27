@@ -28,10 +28,14 @@ async function settled(user,org,id){for(let i=0;i<150;i++){const d=await expect(
  const da=await upload(a,orgA.id,xml),db=await upload(b,orgB.id,xml);assert.notEqual(da.documentId,db.documentId);assert.equal(da.duplicate,false);assert.equal(db.duplicate,false);
  const ad=await settled(a,orgA.id,da.documentId),bd=await settled(b,orgB.id,db.documentId);assert.equal(ad.status,'needs_review');assert.equal(bd.status,'needs_review');
  assert.equal((await upload(a,orgA.id,xml)).duplicate,true);
+ await prisma.document.update({where:{id:ad.id},data:{rawText:'Tenant A private text'}});
+ await prisma.document.update({where:{id:bd.id},data:{rawText:'Tenant B private text'}});
+ assert.equal((await expect(await req('/documents/'+ad.id,a,orgA.id),200)).rawText,'Tenant A private text');
  const list=await expect(await req('/documents',a,orgA.id),200);assert.equal(list.total,1);assert.equal(list.data[0].id,ad.id);
- for(const suffix of ['','/file','/export','/validate','/extract'])await expectOrRaw(await req('/documents/'+bd.id+suffix,a,orgA.id,suffix==='/validate'||suffix==='/extract'?'POST':'GET'),404);
+ for(const suffix of ['','/file','/export','/validate','/extract','/retry'])await expectOrRaw(await req('/documents/'+bd.id+suffix,a,orgA.id,['/validate','/extract','/retry'].includes(suffix)?'POST':'GET'),404);
  await expect(await req('/documents/'+bd.id,a,orgA.id,'DELETE'),404);
  const exported=await (await req('/documents/export?format=json',a,orgA.id)).json();assert.equal(exported.length,1);assert.equal(exported[0].id,ad.id);
+ assert.equal(exported[0].rawText,'Tenant A private text');assert.ok(!JSON.stringify(exported).includes('Tenant B private text'));
  const foreignTask=bd.reviewTasks.find(t=>t.status==='pending');await expect(await req('/review/'+foreignTask.id,a,orgA.id),404);
  await expect(await req('/review/'+foreignTask.id,a,orgA.id,'PATCH',{resolution:'approved'}),404);
  await expect(await req('/review/'+foreignTask.id+'/corrections',a,orgA.id,'POST',{corrections:[{fieldName:'vendor_name',correctedValue:'steal'}]}),404);

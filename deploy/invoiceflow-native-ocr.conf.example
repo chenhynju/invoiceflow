@@ -1,0 +1,15 @@
+# systemd drop-in. Replace WorkingDirectory with the verified release directory.
+[Service]
+WorkingDirectory=/opt/native-apps/invoiceflow/releases/20261028-ocr/apps/api
+Environment=OCR_PROVIDER=local
+Environment=OCR_LANGUAGES=eng+chi_sim+jpn+kor
+Environment=SAAS_ENABLED=false
+MemoryMax=1G
+CPUQuota=100%
+TasksMax=96
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/invoiceflow
+TemporaryFileSystem=/tmp:rw,size=192M,mode=1777
+UMask=0077

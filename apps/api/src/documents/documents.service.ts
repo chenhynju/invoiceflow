@@ -30,6 +30,7 @@ export class DocumentsService {
   /** 上传单个文件 */
   async upload(file: Express.Multer.File) {
     if (!file) throw new BadRequestException('未提供文件');
+    await this.extraction.validateFile(file.buffer, file.mimetype, file.originalname);
     this.logger.log(`upload: ${file.originalname} (${file.size} bytes, ${file.mimetype})`);
 
     // 1. 计算 SHA-256
@@ -140,7 +141,7 @@ export class DocumentsService {
       for (const f of doc.fields) {
         fieldMap[f.fieldName] = f.fieldValue;
       }
-      const { fields, ...rest } = doc;
+      const { fields, rawText, extractionMetadata, ...rest } = doc;
       return {
         ...rest,
         vendor: fieldMap.vendor_name || '—',
@@ -167,7 +168,15 @@ export class DocumentsService {
       },
     });
     if (!doc) throw new NotFoundException(`文档 ${id} 不存在`);
-    return doc;
+    return { ...doc, textExtraction: doc.extractionMetadata ? JSON.parse(doc.extractionMetadata) : null,
+      authenticity: { status: 'not_verified', reason: '未执行税务机关查验或可信签名验证' } };
+  }
+
+  async retry(id: string) {
+    const doc = await this.prisma.document.findUnique({ where: documentWhere({ id }) });
+    if (!doc) throw new NotFoundException('文档不存在');
+    if (doc.status !== 'error') throw new BadRequestException('仅失败的文档可以重新识别');
+    return this.extraction.enqueue(id);
   }
 
   /** 获取原始文件 Buffer */

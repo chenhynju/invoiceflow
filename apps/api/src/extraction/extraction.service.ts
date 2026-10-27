@@ -13,8 +13,8 @@ import { CiiParser } from './parsers/cii.parser';
 import { ZugferdParser } from './parsers/zugferd.parser';
 import { FatturaPaParser } from './parsers/fatturapa.parser';
 import { CnEInvoiceParser } from './parsers/cn-einvoice.parser';
-import { GenericOcrParser } from './parsers/generic-ocr.parser';
 import { MockOcrProvider } from './providers/mock-ocr.provider';
+import { LocalOcrProvider } from './providers/local-ocr.provider';
 import type { OcrProvider, OcrResult, ExtractedFieldRaw } from './ocr-provider.interface';
 
 /**
@@ -45,12 +45,16 @@ export class ExtractionService implements OcrProvider {
     this.registry.register(new FatturaPaParser());
     this.registry.register(new CnEInvoiceParser());
     // OCR 兜底：不注册进 registry，作为 fallback
-    this.ocrProvider = new MockOcrProvider();
+    this.ocrProvider = this.config.get('OCR_PROVIDER') === 'local' ? new LocalOcrProvider() : new MockOcrProvider();
     this.logger.log('Parser registry initialized with UBL, CII, ZUGFeRD, FatturaPA, CN-EInvoice');
   }
 
   get name() {
     return 'pipeline';
+  }
+
+  async validateFile(file: Buffer, mimeType: string, filename: string) {
+    if (this.ocrProvider instanceof LocalOcrProvider) await this.ocrProvider.validate(file, mimeType, filename);
   }
 
   /** 供外部直接调用的提取接口 */
@@ -142,6 +146,8 @@ export class ExtractionService implements OcrProvider {
         await this.saveLineItems(documentId, result.lineItems, tx);
         await tx.document.update({ where: documentWhere({ id: documentId }), data: {
           status: 'extracted', overallConfidence: avgConfidence, pageCount: result.pages.length,
+          rawText: result.rawText,
+          extractionMetadata: result.textExtraction ? JSON.stringify(result.textExtraction) : null,
         } });
       });
       await this.logStage(documentId, 'extract', 'success', undefined, {
@@ -167,6 +173,7 @@ export class ExtractionService implements OcrProvider {
   // 存储辅助
   // ------------------------------------------------------------------
   private requireOcr() {
+    if (this.config.get('OCR_PROVIDER') === 'local') return;
     if (this.config.get('OCR_PROVIDER', 'disabled') !== 'mock' || this.config.get('NODE_ENV') === 'production') {
       throw new Error('OCR 尚未配置。当前支持结构化 XML；PDF/图片需接入真实 OCR。');
     }

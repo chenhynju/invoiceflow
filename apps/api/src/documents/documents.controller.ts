@@ -26,7 +26,7 @@ export class DocumentsController {
   @Post('upload')
   @UseInterceptors(
     FileInterceptor('file', {
-      limits: { fileSize: 10 * 1024 * 1024 }, // 50MB
+      limits: { fileSize: 10 * 1024 * 1024 },
       fileFilter: (_req, file, cb) => {
         // 允许的 MIME 类型（浏览器上报的可能因 OS 而异）
         const allowedMime = [
@@ -34,13 +34,14 @@ export class DocumentsController {
           'image/png',
           'image/jpeg',
           'image/jpg',
+          'image/webp', 'image/bmp', 'image/tiff',
           'application/xml',
           'text/xml',
           'application/ofd',
           'application/octet-stream', // 兜底：部分 OS 对 xml/ofd 上报此类型
         ];
         // 允许的扩展名（双重校验，避免 MIME 不准导致误拒）
-        const allowedExt = /\.(pdf|png|jpe?g|xml|ofd)$/i;
+        const allowedExt = /\.(pdf|png|jpe?g|webp|bmp|tiff?|xml|ofd)$/i;
         const mimeOk = allowedMime.includes(file.mimetype);
         const extOk = allowedExt.test(file.originalname);
         if (mimeOk && extOk) {
@@ -74,6 +75,12 @@ export class DocumentsController {
   @Get(':id')
   async getById(@Param('id') id: string) {
     return this.documentsService.getById(id);
+  }
+
+  /** 获取原始文件（流式返回） */
+  @Post(':id/retry')
+  async retry(@Param('id') id: string) {
+    return this.documentsService.retry(id);
   }
 
   /** 获取原始文件（流式返回） */

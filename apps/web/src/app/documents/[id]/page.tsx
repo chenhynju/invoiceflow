@@ -64,6 +64,8 @@ interface ApiDocument {
   validationResults?: ApiValidation[];
   validations?: ApiValidation[];
   timeline?: ApiTimelineStep[];
+  rawText?: string | null;
+  textExtraction?: { warnings: string[]; pages: Array<{ pageNumber: number; textLayer: string; ocrText: string; rotation: number }> } | null;
   [key: string]: unknown;
 }
 
@@ -112,6 +114,7 @@ const STATUS_MAP: Record<
 };
 
 const DEFAULT_STATUS = { variant: 'secondary' as const, label: '未知' };
+const EXTRACTION_WARNINGS: Record<string, string> = { HUMAN_REVIEW_REQUIRED:'需要人工复核', LOW_RESOLUTION:'分辨率较低', LOW_OCR_CONFIDENCE:'文字识别质量较低', TEXT_VISUAL_CONFLICT:'PDF 文字层与可见金额不一致', VISUAL_TEXT_UNCONFIRMED:'文字层未获视觉确认', EMPTY_TEXT:'页面未识别出文字' };
 
 const DOT_COLOR: Record<string, string> = {
   green: 'bg-emerald-500',
@@ -161,6 +164,17 @@ export default function DocumentDetailPage() {
       const { data } = await api.get('/documents/' + id + '/export', { params: { format }, responseType: 'blob' });
       const url = URL.createObjectURL(data); const a = document.createElement('a'); a.href = url; a.download = id + '.' + format; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (e) { setActionError(e instanceof Error ? e.message : '导出失败'); }
+  }
+  function downloadText() {
+    const url = URL.createObjectURL(new Blob([doc?.rawText ?? ''], { type: 'text/plain;charset=utf-8' }));
+    const anchor = document.createElement('a'); anchor.href = url; anchor.download = id + '.txt'; anchor.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  async function retry() {
+    setSaving(true); setActionError('');
+    try { await api.post('/documents/' + id + '/retry'); window.location.reload(); }
+    catch (e) { setActionError(e instanceof Error ? e.message : '重新识别失败'); }
+    finally { setSaving(false); }
   }
   const [error, setError] = useState<string | null>(null);
 
@@ -238,9 +252,19 @@ export default function DocumentDetailPage() {
         {task && <><button disabled={saving} onClick={() => resolveReview('approved')} className="rounded-md bg-primary px-4 py-2 text-primary-foreground disabled:opacity-50">保存修正并通过</button><button disabled={saving} onClick={() => resolveReview('rejected')} className="rounded-md border px-4 py-2 disabled:opacity-50">拒绝文档</button></>}
         <button onClick={() => download('json')} className="rounded-md border px-4 py-2">导出 JSON</button>
         <button onClick={() => download('csv')} className="rounded-md border px-4 py-2">导出 CSV</button>
+        {doc.rawText && <button onClick={downloadText} className="rounded-md border px-4 py-2">下载识别文本</button>}
+        {doc.status === 'error' && (!account || ['OWNER','ADMIN','REVIEWER','UPLOADER'].includes(current?.role ?? '')) && <button disabled={saving} onClick={retry} className="rounded-md border px-4 py-2 disabled:opacity-50">重新识别</button>}
       </div>
+      <p className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">真实性：未验证。文本识别、字段校验和文件风险提示均不能证明发票真实；尚未执行税务机关查验或可信签名验证。</p>
       {doc.status === 'error' && <p role="alert" className="rounded-md border border-destructive/30 p-3 text-sm text-destructive">{((doc.processingLogs ?? []) as Array<{ errorMessage?: string }>).filter(log => log.errorMessage).at(-1)?.errorMessage ?? '提取失败，请检查文档格式或 OCR 配置。'}</p>}
       {actionError && <p role="alert" className="text-destructive">{actionError}</p>}
+      {doc.rawText !== null && doc.rawText !== undefined && <section className="rounded-lg border p-4" aria-label="识别原文">
+        <h2 className="text-sm font-semibold">识别原文</h2>
+        <p className="mt-1 text-xs text-muted-foreground">请对照原件复核。图片与 PDF 使用本地视觉 OCR；自动提取的字段仅是候选值。</p>
+        {!!doc.textExtraction?.warnings.length && <p role="status" className="mt-2 text-sm text-amber-700">{doc.textExtraction.warnings.map(code => EXTRACTION_WARNINGS[code] ?? code).join('；')}</p>}
+        <pre className="mt-3 max-h-96 overflow-auto whitespace-pre-wrap break-words rounded bg-muted/30 p-3 text-sm">{doc.rawText || '未识别出文字，请检查原件是否为空白或画质过低。'}</pre>
+        {doc.textExtraction?.pages.some(page => page.textLayer) && <details className="mt-3"><summary className="cursor-pointer text-sm">查看 PDF 原始文字层（可能与页面内容不一致）</summary><pre className="mt-2 max-h-80 overflow-auto whitespace-pre-wrap text-xs">{doc.textExtraction.pages.map(page => `第 ${page.pageNumber} 页\n${page.textLayer}`).join('\n\n')}</pre></details>}
+      </section>}
       <div className="grid gap-6 lg:grid-cols-2">
         {/* 左侧：原文预览（PDF / 图片 / 文本） */}
         <PdfPreview documentId={id} filename={doc.filename} />

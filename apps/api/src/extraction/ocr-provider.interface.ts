@@ -23,6 +23,7 @@ export interface OcrResult {
   lineItems: ExtractedFieldRaw[][];
   rawText: string;
   pages: { pageNumber: number; width: number; height: number }[];
+  textExtraction?: { engine: string; engineVersion: string; languages: string; warnings: string[]; pages: unknown[]; authenticity: { status: string; reason: string } };
 }
 
 export interface OcrProvider {

@@ -5,12 +5,14 @@ import uuid
 root = pathlib.Path(__file__).resolve().parents[1]
 path = root / '.test-runs' / ('migration-' + str(uuid.uuid4()) + '.db')
 connection = sqlite3.connect(path)
-initial, saas = sorted((root / 'apps/api/prisma/migrations').glob('*/migration.sql'))
+initial, saas, *additional = sorted((root / 'apps/api/prisma/migrations').glob('*/migration.sql'))
 connection.executescript(initial.read_text(encoding='utf-8'))
 connection.execute("INSERT INTO Document(id,filename,fileHash,mimeType,fileSize,storageKey,updatedAt) VALUES ('old','old.xml','same-hash','application/xml',12,'private-key','2026-10-01')")
 connection.execute("INSERT INTO ExtractedField(id,documentId,fieldName,fieldValue) VALUES ('field','old','vendor_name','Existing vendor')")
 connection.commit()
 connection.executescript(saas.read_text(encoding='utf-8'))
+for migration in additional:
+    connection.executescript(migration.read_text(encoding='utf-8'))
 assert connection.execute('SELECT organizationId,filename,storageKey FROM Document').fetchone() == ('legacy','old.xml','private-key')
 assert connection.execute('SELECT fieldValue FROM ExtractedField').fetchone()[0] == 'Existing vendor'
 assert not connection.execute('PRAGMA foreign_key_check').fetchall()

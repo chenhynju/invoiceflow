@@ -88,7 +88,7 @@ export default function UploadPage() {
       <div>
         <h1 className="text-2xl font-bold tracking-tight">上传文档</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          支持 PDF、XML、OFD、PNG、JPG 格式的发票与业务文档，单个文件限 10MB。XML 使用结构化解析；PDF/图片需配置真实 OCR
+          支持 PDF、XML、PNG、JPG、WebP、BMP、TIFF，单个文件限 10MB；PDF/多帧图片最多 10 页。PDF 和图片可识别文字，结果需人工复核；不提供税务验真。
         </p>
       </div>
 
@@ -114,12 +114,12 @@ export default function UploadPage() {
       >
         <Upload className="h-10 w-10 text-muted-foreground" />
         <p className="mt-3 text-sm font-medium">拖拽文件到此处，或点击选择</p>
-        <p className="mt-1 text-xs text-muted-foreground">支持 PDF、XML、OFD、PNG、JPG，单次最多 20 个</p>
+        <p className="mt-1 text-xs text-muted-foreground">支持 PDF、XML 和常见图片；加密 PDF 请解密后上传</p>
         <input
           ref={inputRef}
           type="file"
           multiple
-          accept=".pdf,.xml,.ofd,.png,.jpg,.jpeg"
+          accept=".pdf,.xml,.png,.jpg,.jpeg,.webp,.bmp,.tif,.tiff"
           className="hidden"
           onChange={(e) => addFiles(e.target.files)}
         />
