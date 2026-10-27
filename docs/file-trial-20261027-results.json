@@ -1,0 +1,1790 @@
+{
+  "note": "Frozen evidence summary, not proof of product OCR or authority authenticity verification. Full local text outputs are in the ignored artifacts directory.",
+  "application": {
+    "observedAt": "2026-10-27T14:33:56.885Z",
+    "baselineCommit": "d39103fe48cf2e0f107bc81febfe346ed5dc0317",
+    "configuration": {
+      "NODE_ENV": "production",
+      "OCR_PROVIDER": "disabled"
+    },
+    "files": [
+      {
+        "file": "apps/api/src/extraction/extraction.service.ts",
+        "sha256": "85e0ca2ffb80da42bdd5a840287292fe5ee3d2419b05159bcbcd7d8f2d32269b"
+      },
+      {
+        "file": "apps/api/src/forensics/forensics.service.ts",
+        "sha256": "35de0a7bc4133e02c590565c60ca1f5679420e321cda8949f578c4a82fc15a6f"
+      },
+      {
+        "file": "apps/api/dist/extraction/extraction.service.js",
+        "sha256": "c83df09bb30a8c91ae4e98fe2280819082e3644a93190c7db4b276312183d0b8"
+      },
+      {
+        "file": "apps/api/dist/forensics/forensics.service.js",
+        "sha256": "dcc40b72a63b3d4fb71c02394026a3c86f825cd0004f6dd8c7ca4ec2b1aaa9fe"
+      }
+    ]
+  },
+  "acceptance": {
+    "evidence_integrity": "PASS",
+    "product_acceptance": "FAIL",
+    "reference_acceptance": "FAIL",
+    "checks": [
+      {
+        "name": "production_digital_pdf_text",
+        "result": "FAIL"
+      },
+      {
+        "name": "production_scan_pdf_text",
+        "result": "FAIL"
+      },
+      {
+        "name": "production_png_text",
+        "result": "FAIL"
+      },
+      {
+        "name": "production_reject_malformed_pdf_at_upload",
+        "result": "FAIL"
+      },
+      {
+        "name": "production_reject_pdf_disguised_as_png",
+        "result": "FAIL"
+      },
+      {
+        "name": "production_reject_oversized_file",
+        "result": "PASS"
+      },
+      {
+        "name": "production_xml_positive_control",
+        "result": "PASS"
+      },
+      {
+        "name": "production_original_bytes_intact",
+        "result": "PASS"
+      },
+      {
+        "name": "reference_clean_image_expected_tokens",
+        "result": "PASS"
+      },
+      {
+        "name": "reference_rotated_image_total",
+        "result": "FAIL"
+      },
+      {
+        "name": "reference_low_quality_total",
+        "result": "FAIL"
+      },
+      {
+        "name": "reference_blank_image_no_hallucinated_text",
+        "result": "PASS"
+      },
+      {
+        "name": "reference_blank_pdf_no_hallucinated_text",
+        "result": "PASS"
+      },
+      {
+        "name": "reference_encrypted_pdf_requires_password",
+        "result": "PASS"
+      }
+    ],
+    "authenticity": "NOT_VERIFIED: no authority lookup or trusted signature verification tested"
+  },
+  "ocrRuntime": {
+    "engine": "tesseract.js",
+    "version": "7.0.0",
+    "models": [
+      {
+        "name": "chi_sim.traineddata",
+        "sha256": "9784f7c917c546424b690fcde708ce1f604a4393d08bb51ddab146d7d7c794e6"
+      },
+      {
+        "name": "eng.traineddata",
+        "sha256": "5dc5d8d640a212c9d6184921ba103b186f50e0fed9ee716c53e6b312b400d747"
+      },
+      {
+        "name": "jpn.traineddata",
+        "sha256": "1a0175291ea145d4a66be681d1084496f10af938aacab247c5d40b31359a604e"
+      },
+      {
+        "name": "kor.traineddata",
+        "sha256": "ec1749377d49ac38fb3d3cd05dd5e2a53359d329f359762bc638a81132109992"
+      }
+    ],
+    "note": "Independent local reference, not deployed product capability; model download is outbound, file recognition is local."
+  },
+  "cases": [
+    {
+      "file": "text.pdf",
+      "category": "digital_pdf",
+      "language": "eng",
+      "expected_tokens": [
+        "IF-TEST-20261027",
+        "120.00",
+        "12.00",
+        "132.00"
+      ],
+      "alteration": "none",
+      "online": true,
+      "sha256": "1c0036b433d904a1577aa18338f5b994a3366847be1b57204258332413914721",
+      "decodeStatus": "ok_text_layer",
+      "ocrStatus": "text_returned",
+      "textLayerTokenHits": {
+        "IF-TEST-20261027": true,
+        "120.00": true,
+        "12.00": true,
+        "132.00": true
+      },
+      "ocrTokenHits": {
+        "IF-TEST-20261027": true,
+        "120.00": true,
+        "12.00": true,
+        "132.00": true
+      },
+      "visibleTokenHits": {},
+      "authenticity": "not_verified",
+      "localApplicationStatus": "error",
+      "localRisk": {
+        "signals": [
+          {
+            "name": "pdf_metadata_unknown",
+            "riskScore": 0.15,
+            "detail": "Producer: reportlab, Creator: anonymous"
+          },
+          {
+            "name": "pdf_single_xref",
+            "riskScore": 0,
+            "detail": "PDF 为单版（1 个 xref 表）"
+          },
+          {
+            "name": "pdf_date_consistency",
+            "riskScore": 0,
+            "detail": "日期一致：创建 D:20261027222355+08'00'，修改 D:20261027222355+08'00'"
+          }
+        ],
+        "overallRisk": 0.15
+      },
+      "production": {
+        "file": "text.pdf",
+        "category": "digital_pdf",
+        "filenameSubmitted": "test-20261027-text.pdf",
+        "sha256": "1c0036b433d904a1577aa18338f5b994a3366847be1b57204258332413914721",
+        "authenticity": "not_verified",
+        "uploadStatus": 201,
+        "documentId": "4f643c43-52b7-43ce-9ba1-334d658e6d97",
+        "duplicate": false,
+        "detailStatus": 200,
+        "documentStatus": "error",
+        "fieldCount": 0,
+        "fields": [],
+        "rawTextReturned": false,
+        "extractionErrors": [
+          "Error: OCR 尚未配置。当前支持结构化 XML；PDF/图片需接入真实 OCR。"
+        ],
+        "forensicsMetadata": [
+          {
+            "forensics": [
+              {
+                "name": "pdf_metadata_unknown",
+                "riskScore": 0.15,
+                "detail": "Producer: reportlab, Creator: anonymous"
+              },
+              {
+                "name": "pdf_single_xref",
+                "riskScore": 0,
+                "detail": "PDF 为单版（1 个 xref 表）"
+              },
+              {
+                "name": "pdf_date_consistency",
+                "riskScore": 0,
+                "detail": "日期一致：创建 D:20261027222355+08'00'，修改 D:20261027222355+08'00'"
+              }
+            ],
+            "overallRisk": 0.15
+          }
+        ],
+        "originalFileStatus": 200,
+        "originalBytesMatch": true
+      }
+    },
+    {
+      "file": "multipage.pdf",
+      "category": "multipage_pdf",
+      "language": "eng",
+      "expected_tokens": [
+        "Page 3 of 3",
+        "132.00"
+      ],
+      "alteration": "none",
+      "online": false,
+      "sha256": "a7e95663f7f39b0ef8dcd1d6a38eaae75e7ecd0764d831d57a20e6f1b6f88045",
+      "decodeStatus": "ok_text_layer",
+      "ocrStatus": "text_returned",
+      "textLayerTokenHits": {
+        "Page 3 of 3": true,
+        "132.00": true
+      },
+      "ocrTokenHits": {
+        "Page 3 of 3": true,
+        "132.00": true
+      },
+      "visibleTokenHits": {},
+      "authenticity": "not_verified",
+      "localApplicationStatus": "error",
+      "localRisk": {
+        "signals": [
+          {
+            "name": "pdf_metadata_unknown",
+            "riskScore": 0.15,
+            "detail": "Producer: reportlab, Creator: anonymous"
+          },
+          {
+            "name": "pdf_single_xref",
+            "riskScore": 0,
+            "detail": "PDF 为单版（1 个 xref 表）"
+          },
+          {
+            "name": "pdf_date_consistency",
+            "riskScore": 0,
+            "detail": "日期一致：创建 D:20261027222355+08'00'，修改 D:20261027222355+08'00'"
+          }
+        ],
+        "overallRisk": 0.15
+      },
+      "production": "NOT_RUN"
+    },
+    {
+      "file": "clean.png",
+      "category": "image",
+      "language": "eng",
+      "expected_tokens": [
+        "IF-TEST-20261027",
+        "120.00",
+        "132.00"
+      ],
+      "alteration": "none",
+      "online": true,
+      "sha256": "4b34de3cda290ad803254836f6265cc93a45692bc49e05c17b116b9e862ef7d1",
+      "decodeStatus": "ok_image",
+      "ocrStatus": "text_returned",
+      "textLayerTokenHits": {
+        "IF-TEST-20261027": false,
+        "120.00": false,
+        "132.00": false
+      },
+      "ocrTokenHits": {
+        "IF-TEST-20261027": true,
+        "120.00": true,
+        "132.00": true
+      },
+      "visibleTokenHits": {},
+      "authenticity": "not_verified",
+      "localApplicationStatus": "error",
+      "localRisk": {
+        "signals": [],
+        "overallRisk": 0
+      },
+      "production": {
+        "file": "clean.png",
+        "category": "image",
+        "filenameSubmitted": "test-20261027-clean.png",
+        "sha256": "4b34de3cda290ad803254836f6265cc93a45692bc49e05c17b116b9e862ef7d1",
+        "authenticity": "not_verified",
+        "uploadStatus": 201,
+        "documentId": "9be3d57d-0dec-4fc4-9e6d-26ccba2fe26a",
+        "duplicate": false,
+        "detailStatus": 200,
+        "documentStatus": "error",
+        "fieldCount": 0,
+        "fields": [],
+        "rawTextReturned": false,
+        "extractionErrors": [
+          "Error: OCR 尚未配置。当前支持结构化 XML；PDF/图片需接入真实 OCR。"
+        ],
+        "forensicsMetadata": [
+          {
+            "forensics": [],
+            "overallRisk": 0
+          }
+        ],
+        "originalFileStatus": 200,
+        "originalBytesMatch": true
+      }
+    },
+    {
+      "file": "clean.jpg",
+      "category": "image",
+      "language": "eng",
+      "expected_tokens": [
+        "132.00"
+      ],
+      "alteration": "none",
+      "online": false,
+      "sha256": "6c47ef5abb0839dcc3c384ebe81f1f700fe77178ac38ed6dc9fc70c83549a4bd",
+      "decodeStatus": "ok_image",
+      "ocrStatus": "text_returned",
+      "textLayerTokenHits": {
+        "132.00": false
+      },
+      "ocrTokenHits": {
+        "132.00": true
+      },
+      "visibleTokenHits": {},
+      "authenticity": "not_verified",
+      "localApplicationStatus": "error",
+      "localRisk": {
+        "signals": [],
+        "overallRisk": 0
+      },
+      "production": "NOT_RUN"
+    },
+    {
+      "file": "clean.webp",
+      "category": "unsupported_upload_image",
+      "language": "eng",
+      "expected_tokens": [
+        "132.00"
+      ],
+      "alteration": "none",
+      "online": false,
+      "sha256": "4d618232a61ded8031d57b7d65fabb82ea3d6ae1c20f18f3f87cfc1737c2005b",
+      "decodeStatus": "ok_image",
+      "ocrStatus": "text_returned",
+      "textLayerTokenHits": {
+        "132.00": false
+      },
+      "ocrTokenHits": {
+        "132.00": true
+      },
+      "visibleTokenHits": {},
+      "authenticity": "not_verified",
+      "localApplicationStatus": "error",
+      "localRisk": {
+        "signals": [],
+        "overallRisk": 0
+      },
+      "production": "NOT_RUN"
+    },
+    {
+      "file": "clean.bmp",
+      "category": "unsupported_upload_image",
+      "language": "eng",
+      "expected_tokens": [
+        "132.00"
+      ],
+      "alteration": "none",
+      "online": false,
+      "sha256": "6e4492ef0ccc698142cc5b568f8df5b051bd3e6aaeadaeef9a3ccb5e5e45b458",
+      "decodeStatus": "ok_image",
+      "ocrStatus": "text_returned",
+      "textLayerTokenHits": {
+        "132.00": false
+      },
+      "ocrTokenHits": {
+        "132.00": true
+      },
+      "visibleTokenHits": {},
+      "authenticity": "not_verified",
+      "localApplicationStatus": "error",
+      "localRisk": {
+        "signals": [],
+        "overallRisk": 0
+      },
+      "production": "NOT_RUN"
+    },
+    {
+      "file": "multipage.tiff",
+      "category": "unsupported_upload_image",
+      "language": "eng",
+      "expected_tokens": [
+        "132.00"
+      ],
+      "alteration": "none",
+      "online": false,
+      "sha256": "d276ccf77f61ae89573558766c0f932b4765334f85d3a45ce88c58706b01b970",
+      "decodeStatus": "ok_image",
+      "ocrStatus": "text_returned",
+      "textLayerTokenHits": {
+        "132.00": false
+      },
+      "ocrTokenHits": {
+        "132.00": true
+      },
+      "visibleTokenHits": {},
+      "authenticity": "not_verified",
+      "localApplicationStatus": "error",
+      "localRisk": {
+        "signals": [],
+        "overallRisk": 0
+      },
+      "production": "NOT_RUN"
+    },
+    {
+      "file": "rotated.png",
+      "category": "rotated_image",
+      "language": "eng",
+      "expected_tokens": [
+        "132.00"
+      ],
+      "alteration": "none",
+      "online": false,
+      "sha256": "f8038301bc551d9a4b6937d4aab442ec683a2bf36c4108a996041a4d0f9b07a4",
+      "decodeStatus": "ok_image",
+      "ocrStatus": "text_returned",
+      "textLayerTokenHits": {
+        "132.00": false
+      },
+      "ocrTokenHits": {
+        "132.00": false
+      },
+      "visibleTokenHits": {},
+      "authenticity": "not_verified",
+      "localApplicationStatus": "error",
+      "localRisk": {
+        "signals": [],
+        "overallRisk": 0
+      },
+      "production": "NOT_RUN"
+    },
+    {
+      "file": "low-quality.jpg",
+      "category": "degraded_image",
+      "language": "eng",
+      "expected_tokens": [
+        "132.00"
+      ],
+      "alteration": "none",
+      "online": true,
+      "sha256": "1f8b9500c5827d78e8a8d88d95cff7e3916a89f26d6549a63b9ff9e0a8a4d44d",
+      "decodeStatus": "ok_image",
+      "ocrStatus": "text_returned",
+      "textLayerTokenHits": {
+        "132.00": false
+      },
+      "ocrTokenHits": {
+        "132.00": false
+      },
+      "visibleTokenHits": {},
+      "authenticity": "not_verified",
+      "localApplicationStatus": "error",
+      "localRisk": {
+        "signals": [],
+        "overallRisk": 0
+      },
+      "production": {
+        "file": "low-quality.jpg",
+        "category": "degraded_image",
+        "filenameSubmitted": "test-20261027-low-quality.jpg",
+        "sha256": "1f8b9500c5827d78e8a8d88d95cff7e3916a89f26d6549a63b9ff9e0a8a4d44d",
+        "authenticity": "not_verified",
+        "uploadStatus": 201,
+        "documentId": "f0bb9f79-14fc-4a07-9453-0c01d2f23132",
+        "duplicate": false,
+        "detailStatus": 200,
+        "documentStatus": "error",
+        "fieldCount": 0,
+        "fields": [],
+        "rawTextReturned": false,
+        "extractionErrors": [
+          "Error: OCR 尚未配置。当前支持结构化 XML；PDF/图片需接入真实 OCR。"
+        ],
+        "forensicsMetadata": [
+          {
+            "forensics": [],
+            "overallRisk": 0
+          }
+        ],
+        "originalFileStatus": 200,
+        "originalBytesMatch": true
+      }
+    },
+    {
+      "file": "blurred.png",
+      "category": "degraded_image",
+      "language": "eng",
+      "expected_tokens": [
+        "132.00"
+      ],
+      "alteration": "none",
+      "online": false,
+      "sha256": "fdee1f918ebca1557cb5f45baee8d9132fa8ca7141cf8fd050d832ea234b4a1a",
+      "decodeStatus": "ok_image",
+      "ocrStatus": "text_returned",
+      "textLayerTokenHits": {
+        "132.00": false
+      },
+      "ocrTokenHits": {
+        "132.00": true
+      },
+      "visibleTokenHits": {},
+      "authenticity": "not_verified",
+      "localApplicationStatus": "error",
+      "localRisk": {
+        "signals": [],
+        "overallRisk": 0
+      },
+      "production": "NOT_RUN"
+    },
+    {
+      "file": "occluded.png",
+      "category": "occluded_image",
+      "language": "eng",
+      "expected_tokens": [
+        "132.00"
+      ],
+      "alteration": "total_removed",
+      "online": false,
+      "sha256": "d5ee830ff1156c4833364d5bd2c21107f90c0c191a6a77a4141e1fb3f4b8e44a",
+      "decodeStatus": "ok_image",
+      "ocrStatus": "text_returned",
+      "textLayerTokenHits": {
+        "132.00": false
+      },
+      "ocrTokenHits": {
+        "132.00": false
+      },
+      "visibleTokenHits": {},
+      "authenticity": "not_verified",
+      "localApplicationStatus": "error",
+      "localRisk": {
+        "signals": [],
+        "overallRisk": 0
+      },
+      "production": "NOT_RUN"
+    },
+    {
+      "file": "edited.png",
+      "category": "edited_image",
+      "language": "eng",
+      "expected_tokens": [
+        "999.00"
+      ],
+      "alteration": "total_changed",
+      "online": true,
+      "sha256": "c885d0e742bd9d81369c5b098b07e1c82f81c01f9c6b514a1986b74c7926f61c",
+      "decodeStatus": "ok_image",
+      "ocrStatus": "text_returned",
+      "textLayerTokenHits": {
+        "999.00": false
+      },
+      "ocrTokenHits": {
+        "999.00": true
+      },
+      "visibleTokenHits": {},
+      "authenticity": "not_verified",
+      "localApplicationStatus": "error",
+      "localRisk": {
+        "signals": [],
+        "overallRisk": 0
+      },
+      "production": {
+        "file": "edited.png",
+        "category": "edited_image",
+        "filenameSubmitted": "test-20261027-edited.png",
+        "sha256": "c885d0e742bd9d81369c5b098b07e1c82f81c01f9c6b514a1986b74c7926f61c",
+        "authenticity": "not_verified",
+        "uploadStatus": 201,
+        "documentId": "a780c748-55ab-464b-9195-47947b70430c",
+        "duplicate": false,
+        "detailStatus": 200,
+        "documentStatus": "error",
+        "fieldCount": 0,
+        "fields": [],
+        "rawTextReturned": false,
+        "extractionErrors": [
+          "Error: OCR 尚未配置。当前支持结构化 XML；PDF/图片需接入真实 OCR。"
+        ],
+        "forensicsMetadata": [
+          {
+            "forensics": [],
+            "overallRisk": 0
+          }
+        ],
+        "originalFileStatus": 200,
+        "originalBytesMatch": true
+      }
+    },
+    {
+      "file": "blank.png",
+      "category": "blank_image",
+      "language": "eng",
+      "expected_tokens": [],
+      "alteration": "none",
+      "online": false,
+      "sha256": "5a797e727450ff3fdc426c57226be7be8d1648d9dc7a8db65c29fbc8c26dc3ef",
+      "decodeStatus": "ok_image",
+      "ocrStatus": "empty",
+      "textLayerTokenHits": {},
+      "ocrTokenHits": {},
+      "visibleTokenHits": {},
+      "authenticity": "not_verified",
+      "localApplicationStatus": "error",
+      "localRisk": {
+        "signals": [],
+        "overallRisk": 0
+      },
+      "production": "NOT_RUN"
+    },
+    {
+      "file": "corrupt.png",
+      "category": "invalid_image",
+      "language": "eng",
+      "expected_tokens": [],
+      "alteration": "none",
+      "online": false,
+      "sha256": "fece0d8ccdc194096eef3e61b3fb17c4c10e5117f620848b0180d13f469ce77b",
+      "decodeStatus": "invalid_or_unsupported",
+      "ocrStatus": "not_run",
+      "textLayerTokenHits": {},
+      "ocrTokenHits": {},
+      "visibleTokenHits": {},
+      "authenticity": "not_verified",
+      "localApplicationStatus": "error",
+      "localRisk": {
+        "signals": [],
+        "overallRisk": 0
+      },
+      "production": "NOT_RUN"
+    },
+    {
+      "file": "chinese.png",
+      "category": "multilingual_image",
+      "language": "chi_sim",
+      "expected_tokens": [
+        "132.00",
+        "120.00"
+      ],
+      "alteration": "none",
+      "online": true,
+      "sha256": "c17752c28bca89cf2b18860b79a7c01b347e393185d570d791a6eb4da9686db8",
+      "decodeStatus": "ok_image",
+      "ocrStatus": "text_returned",
+      "textLayerTokenHits": {
+        "132.00": false,
+        "120.00": false
+      },
+      "ocrTokenHits": {
+        "132.00": true,
+        "120.00": true
+      },
+      "visibleTokenHits": {},
+      "authenticity": "not_verified",
+      "localApplicationStatus": "error",
+      "localRisk": {
+        "signals": [],
+        "overallRisk": 0
+      },
+      "production": {
+        "file": "chinese.png",
+        "category": "multilingual_image",
+        "filenameSubmitted": "test-20261027-chinese.png",
+        "sha256": "c17752c28bca89cf2b18860b79a7c01b347e393185d570d791a6eb4da9686db8",
+        "authenticity": "not_verified",
+        "uploadStatus": 201,
+        "documentId": "98b1bb5b-2d7b-467a-918e-5115956dc56c",
+        "duplicate": false,
+        "detailStatus": 200,
+        "documentStatus": "error",
+        "fieldCount": 0,
+        "fields": [],
+        "rawTextReturned": false,
+        "extractionErrors": [
+          "Error: OCR 尚未配置。当前支持结构化 XML；PDF/图片需接入真实 OCR。"
+        ],
+        "forensicsMetadata": [
+          {
+            "forensics": [],
+            "overallRisk": 0
+          }
+        ],
+        "originalFileStatus": 200,
+        "originalBytesMatch": true
+      }
+    },
+    {
+      "file": "japanese.png",
+      "category": "multilingual_image",
+      "language": "jpn",
+      "expected_tokens": [
+        "1320",
+        "1200"
+      ],
+      "alteration": "none",
+      "online": false,
+      "sha256": "b2fab297062662d8366d5f8dbeb2261b8c2714029a7a67f3e11a33dc02cb3026",
+      "decodeStatus": "ok_image",
+      "ocrStatus": "text_returned",
+      "textLayerTokenHits": {
+        "1200": false,
+        "1320": false
+      },
+      "ocrTokenHits": {
+        "1200": true,
+        "1320": true
+      },
+      "visibleTokenHits": {},
+      "authenticity": "not_verified",
+      "localApplicationStatus": "error",
+      "localRisk": {
+        "signals": [],
+        "overallRisk": 0
+      },
+      "production": "NOT_RUN"
+    },
+    {
+      "file": "korean.png",
+      "category": "multilingual_image",
+      "language": "kor",
+      "expected_tokens": [
+        "1320",
+        "1200"
+      ],
+      "alteration": "none",
+      "online": false,
+      "sha256": "5481ddd82fd280e463b7ee4e97e80243a12dc2be0dcfd9c806e87d8811dd7670",
+      "decodeStatus": "ok_image",
+      "ocrStatus": "text_returned",
+      "textLayerTokenHits": {
+        "1200": false,
+        "1320": false
+      },
+      "ocrTokenHits": {
+        "1200": true,
+        "1320": true
+      },
+      "visibleTokenHits": {},
+      "authenticity": "not_verified",
+      "localApplicationStatus": "error",
+      "localRisk": {
+        "signals": [],
+        "overallRisk": 0
+      },
+      "production": "NOT_RUN"
+    },
+    {
+      "file": "scan.pdf",
+      "category": "scanned_pdf",
+      "language": "eng",
+      "expected_tokens": [
+        "132.00"
+      ],
+      "alteration": "none",
+      "online": true,
+      "sha256": "bcf6079629f83b87e016995b3703d815c457cd2feaf6596c862a68b3d1a7cf34",
+      "decodeStatus": "ok_no_text_layer",
+      "ocrStatus": "text_returned",
+      "textLayerTokenHits": {
+        "132.00": false
+      },
+      "ocrTokenHits": {
+        "132.00": true
+      },
+      "visibleTokenHits": {},
+      "authenticity": "not_verified",
+      "localApplicationStatus": "error",
+      "localRisk": {
+        "signals": [
+          {
+            "name": "pdf_metadata_unknown",
+            "riskScore": 0.15,
+            "detail": "Producer: reportlab pdf library - \\(opensource\\, Creator: anonymous"
+          },
+          {
+            "name": "pdf_single_xref",
+            "riskScore": 0,
+            "detail": "PDF 为单版（1 个 xref 表）"
+          },
+          {
+            "name": "pdf_date_consistency",
+            "riskScore": 0,
+            "detail": "日期一致：创建 D:20261027222358+08'00'，修改 D:20261027222358+08'00'"
+          }
+        ],
+        "overallRisk": 0.15
+      },
+      "production": {
+        "file": "scan.pdf",
+        "category": "scanned_pdf",
+        "filenameSubmitted": "test-20261027-scan.pdf",
+        "sha256": "bcf6079629f83b87e016995b3703d815c457cd2feaf6596c862a68b3d1a7cf34",
+        "authenticity": "not_verified",
+        "uploadStatus": 201,
+        "documentId": "a74a9ec1-27f6-4f8c-a152-3cde9f7d371c",
+        "duplicate": false,
+        "detailStatus": 200,
+        "documentStatus": "error",
+        "fieldCount": 0,
+        "fields": [],
+        "rawTextReturned": false,
+        "extractionErrors": [
+          "Error: OCR 尚未配置。当前支持结构化 XML；PDF/图片需接入真实 OCR。"
+        ],
+        "forensicsMetadata": [
+          {
+            "forensics": [
+              {
+                "name": "pdf_metadata_unknown",
+                "riskScore": 0.15,
+                "detail": "Producer: reportlab pdf library - \\(opensource\\, Creator: anonymous"
+              },
+              {
+                "name": "pdf_single_xref",
+                "riskScore": 0,
+                "detail": "PDF 为单版（1 个 xref 表）"
+              },
+              {
+                "name": "pdf_date_consistency",
+                "riskScore": 0,
+                "detail": "日期一致：创建 D:20261027222358+08'00'，修改 D:20261027222358+08'00'"
+              }
+            ],
+            "overallRisk": 0.15
+          }
+        ],
+        "originalFileStatus": 200,
+        "originalBytesMatch": true
+      }
+    },
+    {
+      "file": "rotated.pdf",
+      "category": "rotated_pdf",
+      "language": "eng",
+      "expected_tokens": [
+        "132.00"
+      ],
+      "alteration": "none",
+      "online": false,
+      "sha256": "1b9b814419313a0e7304ebd40b24b4eaf1362013dca1686893017e9dd5168992",
+      "decodeStatus": "ok_text_layer",
+      "ocrStatus": "text_returned",
+      "textLayerTokenHits": {
+        "132.00": true
+      },
+      "ocrTokenHits": {
+        "132.00": false
+      },
+      "visibleTokenHits": {},
+      "authenticity": "not_verified",
+      "localApplicationStatus": "error",
+      "localRisk": {
+        "signals": [
+          {
+            "name": "pdf_metadata_unknown",
+            "riskScore": 0.15,
+            "detail": "Producer: pypdf, Creator: (空)"
+          },
+          {
+            "name": "pdf_single_xref",
+            "riskScore": 0,
+            "detail": "PDF 为单版（1 个 xref 表）"
+          },
+          {
+            "name": "pdf_date_consistency",
+            "riskScore": 0.1,
+            "detail": "无日期元数据"
+          }
+        ],
+        "overallRisk": 0.15
+      },
+      "production": "NOT_RUN"
+    },
+    {
+      "file": "encrypted.pdf",
+      "category": "encrypted_pdf",
+      "language": "eng",
+      "expected_tokens": [],
+      "alteration": "none",
+      "online": true,
+      "sha256": "95e885cfb9905fc46185be340d4692d997fd273895733c23ec85f579b851c3e4",
+      "decodeStatus": "needs_password",
+      "ocrStatus": "not_run",
+      "textLayerTokenHits": {},
+      "ocrTokenHits": {},
+      "visibleTokenHits": {},
+      "authenticity": "not_verified",
+      "localApplicationStatus": "error",
+      "localRisk": {
+        "signals": [
+          {
+            "name": "pdf_metadata_unknown",
+            "riskScore": 0.15,
+            "detail": "元数据为空或已剥离"
+          },
+          {
+            "name": "pdf_single_xref",
+            "riskScore": 0,
+            "detail": "PDF 为单版（1 个 xref 表）"
+          },
+          {
+            "name": "pdf_date_consistency",
+            "riskScore": 0.1,
+            "detail": "无日期元数据"
+          }
+        ],
+        "overallRisk": 0.15
+      },
+      "production": {
+        "file": "encrypted.pdf",
+        "category": "encrypted_pdf",
+        "filenameSubmitted": "test-20261027-encrypted.pdf",
+        "sha256": "95e885cfb9905fc46185be340d4692d997fd273895733c23ec85f579b851c3e4",
+        "authenticity": "not_verified",
+        "uploadStatus": 201,
+        "documentId": "29fc5577-c956-4ca7-93aa-f835c90eb99c",
+        "duplicate": false,
+        "detailStatus": 200,
+        "documentStatus": "error",
+        "fieldCount": 0,
+        "fields": [],
+        "rawTextReturned": false,
+        "extractionErrors": [
+          "Error: OCR 尚未配置。当前支持结构化 XML；PDF/图片需接入真实 OCR。"
+        ],
+        "forensicsMetadata": [
+          {
+            "forensics": [
+              {
+                "name": "pdf_metadata_unknown",
+                "riskScore": 0.15,
+                "detail": "元数据为空或已剥离"
+              },
+              {
+                "name": "pdf_single_xref",
+                "riskScore": 0,
+                "detail": "PDF 为单版（1 个 xref 表）"
+              },
+              {
+                "name": "pdf_date_consistency",
+                "riskScore": 0.1,
+                "detail": "无日期元数据"
+              }
+            ],
+            "overallRisk": 0.15
+          }
+        ],
+        "originalFileStatus": 200,
+        "originalBytesMatch": true
+      }
+    },
+    {
+      "file": "blank.pdf",
+      "category": "blank_pdf",
+      "language": "eng",
+      "expected_tokens": [],
+      "alteration": "none",
+      "online": false,
+      "sha256": "5b054c98113a664ea8c170d9530834b8e7725dae93309b9168ad9491d721c94a",
+      "decodeStatus": "ok_no_text_layer",
+      "ocrStatus": "empty",
+      "textLayerTokenHits": {},
+      "ocrTokenHits": {},
+      "visibleTokenHits": {},
+      "authenticity": "not_verified",
+      "localApplicationStatus": "error",
+      "localRisk": {
+        "signals": [
+          {
+            "name": "pdf_metadata_unknown",
+            "riskScore": 0.15,
+            "detail": "Producer: pypdf, Creator: (空)"
+          },
+          {
+            "name": "pdf_single_xref",
+            "riskScore": 0,
+            "detail": "PDF 为单版（1 个 xref 表）"
+          },
+          {
+            "name": "pdf_date_consistency",
+            "riskScore": 0.1,
+            "detail": "无日期元数据"
+          }
+        ],
+        "overallRisk": 0.15
+      },
+      "production": "NOT_RUN"
+    },
+    {
+      "file": "edited-amount.pdf",
+      "category": "edited_pdf",
+      "language": "eng",
+      "expected_tokens": [
+        "999.00"
+      ],
+      "alteration": "total_changed",
+      "online": false,
+      "sha256": "cf1649d6dfb6d2a7e208a7fd02a3deeb13bded138a73a58acd0d6c692db05317",
+      "decodeStatus": "ok_text_layer",
+      "ocrStatus": "text_returned",
+      "textLayerTokenHits": {
+        "999.00": true
+      },
+      "ocrTokenHits": {
+        "999.00": true
+      },
+      "visibleTokenHits": {},
+      "authenticity": "not_verified",
+      "localApplicationStatus": "error",
+      "localRisk": {
+        "signals": [
+          {
+            "name": "pdf_metadata_unknown",
+            "riskScore": 0.15,
+            "detail": "Producer: reportlab, Creator: anonymous"
+          },
+          {
+            "name": "pdf_single_xref",
+            "riskScore": 0,
+            "detail": "PDF 为单版（1 个 xref 表）"
+          },
+          {
+            "name": "pdf_date_consistency",
+            "riskScore": 0,
+            "detail": "日期一致：创建 D:20261027222358+08'00'，修改 D:20261027222358+08'00'"
+          }
+        ],
+        "overallRisk": 0.15
+      },
+      "production": "NOT_RUN"
+    },
+    {
+      "file": "edited-trusted-metadata.pdf",
+      "category": "spoofed_metadata_pdf",
+      "language": "eng",
+      "expected_tokens": [
+        "999.00"
+      ],
+      "alteration": "total_changed_and_metadata_spoofed",
+      "online": true,
+      "sha256": "35513c8efb2b53adea6b861d3c19f2fc5d26cc4f0293f02d3dc6026218108de7",
+      "decodeStatus": "ok_text_layer",
+      "ocrStatus": "text_returned",
+      "textLayerTokenHits": {
+        "999.00": true
+      },
+      "ocrTokenHits": {
+        "999.00": true
+      },
+      "visibleTokenHits": {},
+      "authenticity": "not_verified",
+      "localApplicationStatus": "error",
+      "localRisk": {
+        "signals": [
+          {
+            "name": "pdf_metadata_trusted",
+            "riskScore": 0,
+            "detail": "Producer/Creator 为可信源：oracle"
+          },
+          {
+            "name": "pdf_single_xref",
+            "riskScore": 0,
+            "detail": "PDF 为单版（1 个 xref 表）"
+          },
+          {
+            "name": "pdf_date_consistency",
+            "riskScore": 0,
+            "detail": "日期一致：创建 D\\07220261001000000Z，修改 D\\07220261001000000Z"
+          }
+        ],
+        "overallRisk": 0
+      },
+      "production": {
+        "file": "edited-trusted-metadata.pdf",
+        "category": "spoofed_metadata_pdf",
+        "filenameSubmitted": "test-20261027-edited-trusted-metadata.pdf",
+        "sha256": "35513c8efb2b53adea6b861d3c19f2fc5d26cc4f0293f02d3dc6026218108de7",
+        "authenticity": "not_verified",
+        "uploadStatus": 201,
+        "documentId": "5d288212-2c56-4a12-96ea-1226bc52afcf",
+        "duplicate": false,
+        "detailStatus": 200,
+        "documentStatus": "error",
+        "fieldCount": 0,
+        "fields": [],
+        "rawTextReturned": false,
+        "extractionErrors": [
+          "Error: OCR 尚未配置。当前支持结构化 XML；PDF/图片需接入真实 OCR。"
+        ],
+        "forensicsMetadata": [
+          {
+            "forensics": [
+              {
+                "name": "pdf_metadata_trusted",
+                "riskScore": 0,
+                "detail": "Producer/Creator 为可信源：oracle"
+              },
+              {
+                "name": "pdf_single_xref",
+                "riskScore": 0,
+                "detail": "PDF 为单版（1 个 xref 表）"
+              },
+              {
+                "name": "pdf_date_consistency",
+                "riskScore": 0,
+                "detail": "日期一致：创建 D\\07220261001000000Z，修改 D\\07220261001000000Z"
+              }
+            ],
+            "overallRisk": 0
+          }
+        ],
+        "originalFileStatus": 200,
+        "originalBytesMatch": true
+      }
+    },
+    {
+      "file": "same-content-office.pdf",
+      "category": "metadata_only_change",
+      "language": "eng",
+      "expected_tokens": [
+        "132.00"
+      ],
+      "alteration": "producer_label_only",
+      "online": false,
+      "sha256": "a1806d0647381ee4d435b1cbecc3872218309cdee140696ae7553f9caf3aca67",
+      "decodeStatus": "ok_text_layer",
+      "ocrStatus": "text_returned",
+      "textLayerTokenHits": {
+        "132.00": true
+      },
+      "ocrTokenHits": {
+        "132.00": true
+      },
+      "visibleTokenHits": {},
+      "authenticity": "not_verified",
+      "localApplicationStatus": "error",
+      "localRisk": {
+        "signals": [
+          {
+            "name": "pdf_metadata_suspicious",
+            "riskScore": 0.7,
+            "detail": "Producer/Creator 含可疑工具：microsoft word"
+          },
+          {
+            "name": "pdf_single_xref",
+            "riskScore": 0,
+            "detail": "PDF 为单版（1 个 xref 表）"
+          },
+          {
+            "name": "pdf_date_consistency",
+            "riskScore": 0,
+            "detail": "日期一致：创建 D:20261027222358+08'00'，修改 D:20261027222358+08'00'"
+          }
+        ],
+        "overallRisk": 0.7
+      },
+      "production": "NOT_RUN"
+    },
+    {
+      "file": "same-content-photoshop.pdf",
+      "category": "metadata_only_change",
+      "language": "eng",
+      "expected_tokens": [
+        "132.00"
+      ],
+      "alteration": "producer_label_only",
+      "online": false,
+      "sha256": "0a8e24dc8d9358811c4f71c7fe12b1c9a1e30b8b65a14d7d05e559bee66d974f",
+      "decodeStatus": "ok_text_layer",
+      "ocrStatus": "text_returned",
+      "textLayerTokenHits": {
+        "132.00": true
+      },
+      "ocrTokenHits": {
+        "132.00": true
+      },
+      "visibleTokenHits": {},
+      "authenticity": "not_verified",
+      "localApplicationStatus": "error",
+      "localRisk": {
+        "signals": [
+          {
+            "name": "pdf_metadata_suspicious",
+            "riskScore": 0.7,
+            "detail": "Producer/Creator 含可疑工具：photoshop"
+          },
+          {
+            "name": "pdf_single_xref",
+            "riskScore": 0,
+            "detail": "PDF 为单版（1 个 xref 表）"
+          },
+          {
+            "name": "pdf_date_consistency",
+            "riskScore": 0,
+            "detail": "日期一致：创建 D:20261027222358+08'00'，修改 D:20261027222358+08'00'"
+          }
+        ],
+        "overallRisk": 0.7
+      },
+      "production": "NOT_RUN"
+    },
+    {
+      "file": "malformed.pdf",
+      "category": "invalid_pdf",
+      "language": "eng",
+      "expected_tokens": [],
+      "alteration": "none",
+      "online": true,
+      "sha256": "e2712ee55ff05871fcd923fbb7d5f985e6045d2e07ff58b2338ea275a3c6ee87",
+      "decodeStatus": "invalid_or_unsupported",
+      "ocrStatus": "not_run",
+      "textLayerTokenHits": {},
+      "ocrTokenHits": {},
+      "visibleTokenHits": {},
+      "authenticity": "not_verified",
+      "localApplicationStatus": "error",
+      "localRisk": {
+        "signals": [
+          {
+            "name": "pdf_metadata_unknown",
+            "riskScore": 0.15,
+            "detail": "元数据为空或已剥离"
+          },
+          {
+            "name": "pdf_single_xref",
+            "riskScore": 0,
+            "detail": "PDF 为单版（0 个 xref 表）"
+          },
+          {
+            "name": "pdf_date_consistency",
+            "riskScore": 0.1,
+            "detail": "无日期元数据"
+          }
+        ],
+        "overallRisk": 0.15
+      },
+      "production": {
+        "file": "malformed.pdf",
+        "category": "invalid_pdf",
+        "filenameSubmitted": "test-20261027-malformed.pdf",
+        "sha256": "e2712ee55ff05871fcd923fbb7d5f985e6045d2e07ff58b2338ea275a3c6ee87",
+        "authenticity": "not_verified",
+        "uploadStatus": 201,
+        "documentId": "c4730df1-ffba-4200-9ac3-af5bba91c4b4",
+        "duplicate": false,
+        "detailStatus": 200,
+        "documentStatus": "error",
+        "fieldCount": 0,
+        "fields": [],
+        "rawTextReturned": false,
+        "extractionErrors": [
+          "Error: OCR 尚未配置。当前支持结构化 XML；PDF/图片需接入真实 OCR。"
+        ],
+        "forensicsMetadata": [
+          {
+            "forensics": [
+              {
+                "name": "pdf_metadata_unknown",
+                "riskScore": 0.15,
+                "detail": "元数据为空或已剥离"
+              },
+              {
+                "name": "pdf_single_xref",
+                "riskScore": 0,
+                "detail": "PDF 为单版（0 个 xref 表）"
+              },
+              {
+                "name": "pdf_date_consistency",
+                "riskScore": 0.1,
+                "detail": "无日期元数据"
+              }
+            ],
+            "overallRisk": 0.15
+          }
+        ],
+        "originalFileStatus": 200,
+        "originalBytesMatch": true
+      }
+    },
+    {
+      "file": "truncated.pdf",
+      "category": "invalid_pdf",
+      "language": "eng",
+      "expected_tokens": [],
+      "alteration": "none",
+      "online": false,
+      "sha256": "333827c5831bf4a11fffb4058013a90a68693880874b35ba325d1b63dbaaa179",
+      "decodeStatus": "invalid_or_unsupported",
+      "ocrStatus": "not_run",
+      "textLayerTokenHits": {},
+      "ocrTokenHits": {},
+      "visibleTokenHits": {},
+      "authenticity": "not_verified",
+      "localApplicationStatus": "error",
+      "localRisk": {
+        "signals": [
+          {
+            "name": "pdf_metadata_unknown",
+            "riskScore": 0.15,
+            "detail": "元数据为空或已剥离"
+          },
+          {
+            "name": "pdf_single_xref",
+            "riskScore": 0,
+            "detail": "PDF 为单版（0 个 xref 表）"
+          },
+          {
+            "name": "pdf_date_consistency",
+            "riskScore": 0.1,
+            "detail": "无日期元数据"
+          }
+        ],
+        "overallRisk": 0.15
+      },
+      "production": "NOT_RUN"
+    },
+    {
+      "file": "hidden-mismatch.pdf",
+      "category": "hidden_text_mismatch",
+      "language": "eng",
+      "expected_tokens": [
+        "999.00"
+      ],
+      "alteration": "visible_total_132_hidden_total_999",
+      "online": false,
+      "sha256": "cc654281a726c0b8664d057b4ea816edaddaf4929798a36524b002c44616d12f",
+      "visible_expected_tokens": [
+        "132.00"
+      ],
+      "decodeStatus": "ok_text_layer",
+      "ocrStatus": "text_returned",
+      "textLayerTokenHits": {
+        "999.00": true
+      },
+      "ocrTokenHits": {
+        "999.00": false
+      },
+      "visibleTokenHits": {
+        "132.00": true
+      },
+      "authenticity": "not_verified",
+      "localApplicationStatus": "error",
+      "localRisk": {
+        "signals": [
+          {
+            "name": "pdf_metadata_unknown",
+            "riskScore": 0.15,
+            "detail": "Producer: reportlab pdf library - \\(opensource\\, Creator: anonymous"
+          },
+          {
+            "name": "pdf_single_xref",
+            "riskScore": 0,
+            "detail": "PDF 为单版（1 个 xref 表）"
+          },
+          {
+            "name": "pdf_date_consistency",
+            "riskScore": 0,
+            "detail": "日期一致：创建 D:20261027222358+08'00'，修改 D:20261027222358+08'00'"
+          }
+        ],
+        "overallRisk": 0.15
+      },
+      "production": "NOT_RUN"
+    },
+    {
+      "file": "oversized.pdf",
+      "category": "oversized_pdf",
+      "language": "eng",
+      "expected_tokens": [],
+      "alteration": "none",
+      "online": true,
+      "sha256": "4a4996c1733259171e978230690763f2ce89612d7d1ba9c84fac70d91dc6489d",
+      "decodeStatus": "skipped_resource_limit",
+      "ocrStatus": "not_run",
+      "textLayerTokenHits": {},
+      "ocrTokenHits": {},
+      "visibleTokenHits": {},
+      "authenticity": "not_verified",
+      "localApplicationStatus": "skipped_resource_limit",
+      "localRisk": {
+        "signals": [
+          {
+            "name": "pdf_metadata_unknown",
+            "riskScore": 0.15,
+            "detail": "Producer: reportlab, Creator: anonymous"
+          },
+          {
+            "name": "pdf_single_xref",
+            "riskScore": 0,
+            "detail": "PDF 为单版（1 个 xref 表）"
+          },
+          {
+            "name": "pdf_date_consistency",
+            "riskScore": 0,
+            "detail": "日期一致：创建 D:20261027222355+08'00'，修改 D:20261027222355+08'00'"
+          }
+        ],
+        "overallRisk": 0.15
+      },
+      "production": {
+        "file": "oversized.pdf",
+        "category": "oversized_pdf",
+        "filenameSubmitted": "test-20261027-oversized.pdf",
+        "sha256": "4a4996c1733259171e978230690763f2ce89612d7d1ba9c84fac70d91dc6489d",
+        "authenticity": "not_verified",
+        "uploadStatus": 413,
+        "uploadMessage": "Request Entity Too Large\n\nFUNCTION_PAYLOAD_TOO_LARGE\n\nsfo1::7gmx2-1793111262557-9f049737494f\n"
+      }
+    },
+    {
+      "file": "pdf-disguised.png",
+      "category": "mime_mismatch",
+      "language": "eng",
+      "expected_tokens": [],
+      "alteration": "none",
+      "online": true,
+      "sha256": "1c0036b433d904a1577aa18338f5b994a3366847be1b57204258332413914721",
+      "decodeStatus": "invalid_or_unsupported",
+      "ocrStatus": "not_run",
+      "textLayerTokenHits": {},
+      "ocrTokenHits": {},
+      "visibleTokenHits": {},
+      "authenticity": "not_verified",
+      "localApplicationStatus": "error",
+      "localRisk": {
+        "signals": [],
+        "overallRisk": 0
+      },
+      "production": {
+        "file": "pdf-disguised.png",
+        "category": "mime_mismatch",
+        "filenameSubmitted": "test-20261027-pdf-disguised.png",
+        "sha256": "1c0036b433d904a1577aa18338f5b994a3366847be1b57204258332413914721",
+        "authenticity": "not_verified",
+        "uploadStatus": 201,
+        "documentId": "4f643c43-52b7-43ce-9ba1-334d658e6d97",
+        "duplicate": true,
+        "detailStatus": 200,
+        "documentStatus": "error",
+        "fieldCount": 0,
+        "fields": [],
+        "rawTextReturned": false,
+        "extractionErrors": [
+          "Error: OCR 尚未配置。当前支持结构化 XML；PDF/图片需接入真实 OCR。"
+        ],
+        "forensicsMetadata": [
+          {
+            "forensics": [
+              {
+                "name": "pdf_metadata_unknown",
+                "riskScore": 0.15,
+                "detail": "Producer: reportlab, Creator: anonymous"
+              },
+              {
+                "name": "pdf_single_xref",
+                "riskScore": 0,
+                "detail": "PDF 为单版（1 个 xref 表）"
+              },
+              {
+                "name": "pdf_date_consistency",
+                "riskScore": 0,
+                "detail": "日期一致：创建 D:20261027222355+08'00'，修改 D:20261027222355+08'00'"
+              }
+            ],
+            "overallRisk": 0.15
+          }
+        ],
+        "originalFileStatus": 200,
+        "originalBytesMatch": true
+      }
+    },
+    {
+      "file": "public-CN-vat-sample.pdf",
+      "category": "public_example",
+      "language": "chi_sim",
+      "expected_tokens": [],
+      "alteration": "none",
+      "online": false,
+      "sha256": "122543cc1bad3376dbc9e80e5f2ac1ef4566fdd8e731e6c3e6deb35e3f097212",
+      "source": {
+        "file": "CN-vat-sample.pdf",
+        "country": "CN",
+        "url": "https://www.gov.cn/zhengce/zhengceku/2020-12/21/5571923/files/0f2ec1eae0d842b1b70650f95631767c.pdf",
+        "sha256": "122543cc1bad3376dbc9e80e5f2ac1ef4566fdd8e731e6c3e6deb35e3f097212",
+        "bytes": 135362,
+        "contentType": "application/pdf"
+      },
+      "accuracy_ground_truth": "not_annotated",
+      "decodeStatus": "ok_text_layer",
+      "ocrStatus": "text_returned",
+      "textLayerTokenHits": {},
+      "ocrTokenHits": {},
+      "visibleTokenHits": {},
+      "authenticity": "not_verified",
+      "localApplicationStatus": "error",
+      "localRisk": {
+        "signals": [
+          {
+            "name": "pdf_metadata_unknown",
+            "riskScore": 0.15,
+            "detail": "Producer: (空), Creator: þÿ\u0000w\u0000p\u0000s\u0000 e[w"
+          },
+          {
+            "name": "pdf_single_xref",
+            "riskScore": 0,
+            "detail": "PDF 为单版（1 个 xref 表）"
+          },
+          {
+            "name": "pdf_date_consistency",
+            "riskScore": 0,
+            "detail": "日期一致：创建 D:20201220232902+15'29'，修改 D:20201220232902+15'29'"
+          }
+        ],
+        "overallRisk": 0.15
+      },
+      "production": "NOT_RUN"
+    },
+    {
+      "file": "public-GB-example.pdf",
+      "category": "public_example",
+      "language": "eng",
+      "expected_tokens": [],
+      "alteration": "none",
+      "online": false,
+      "sha256": "a2c886a87e8239d83d4597f6281f333695fbe5c8f070391714919118a4356ad2",
+      "source": {
+        "file": "GB-example.pdf",
+        "country": "GB",
+        "url": "https://www.kirklees.gov.uk/beta/business-with-the-council/pdf/exampleInvoiceNonVAT.pdf",
+        "sha256": "a2c886a87e8239d83d4597f6281f333695fbe5c8f070391714919118a4356ad2",
+        "bytes": 22325
+      },
+      "accuracy_ground_truth": "not_annotated",
+      "decodeStatus": "ok_text_layer",
+      "ocrStatus": "text_returned",
+      "textLayerTokenHits": {},
+      "ocrTokenHits": {},
+      "visibleTokenHits": {},
+      "authenticity": "not_verified",
+      "localApplicationStatus": "error",
+      "localRisk": {
+        "signals": [
+          {
+            "name": "pdf_metadata_unknown",
+            "riskScore": 0.15,
+            "detail": "Producer: adobe pdf library 9.0, Creator: acrobat pdfmaker 9.0 for word"
+          },
+          {
+            "name": "pdf_incremental_updates",
+            "riskScore": 0.5,
+            "detail": "PDF 含 3 个 xref 表，创建后 已修改"
+          },
+          {
+            "name": "pdf_date_consistency",
+            "riskScore": 0,
+            "detail": "日期一致：创建 D:20100818164310+01'00'，修改 D:20100818164320+01'00'"
+          }
+        ],
+        "overallRisk": 0.5
+      },
+      "production": "NOT_RUN"
+    },
+    {
+      "file": "public-SG-tax-invoice.png",
+      "category": "public_example",
+      "language": "eng",
+      "expected_tokens": [],
+      "alteration": "none",
+      "online": false,
+      "sha256": "680f5c482bd3f228fa83d454556f3b952e3aa14679a251462c3ab7d363fedbf8",
+      "source": {
+        "file": "SG-tax-invoice.png",
+        "country": "SG",
+        "url": "https://www.iras.gov.sg/images/default-source/uploadedimages/tax-invoice-2024.png?sfvrsn=34382403_3",
+        "sha256": "680f5c482bd3f228fa83d454556f3b952e3aa14679a251462c3ab7d363fedbf8",
+        "bytes": 94891,
+        "sampleKind": "official visual example/guide"
+      },
+      "accuracy_ground_truth": "not_annotated",
+      "decodeStatus": "ok_image",
+      "ocrStatus": "text_returned",
+      "textLayerTokenHits": {},
+      "ocrTokenHits": {},
+      "visibleTokenHits": {},
+      "authenticity": "not_verified",
+      "localApplicationStatus": "error",
+      "localRisk": {
+        "signals": [],
+        "overallRisk": 0
+      },
+      "production": "NOT_RUN"
+    }
+  ],
+  "xmlControl": {
+    "file": "xml-control.xml",
+    "category": "xml_positive_control",
+    "filenameSubmitted": "test-20261027-xml-control.xml",
+    "sha256": "63b0930a51e1346b31855f197dfef699d68876ab215e612ae334e54b79bdfbc5",
+    "authenticity": "not_verified",
+    "uploadStatus": 201,
+    "documentId": "69d4a280-909d-4c3a-b2fb-1a5fe1222587",
+    "duplicate": false,
+    "detailStatus": 200,
+    "documentStatus": "needs_review",
+    "fieldCount": 11,
+    "fields": [
+      {
+        "id": "1abb3f31-20cc-4f63-adcc-d24b61eead44",
+        "documentId": "69d4a280-909d-4c3a-b2fb-1a5fe1222587",
+        "fieldName": "invoice_number",
+        "fieldValue": "UBL-2026-001",
+        "confidence": 1,
+        "bboxPage": null,
+        "bboxX": null,
+        "bboxY": null,
+        "bboxW": null,
+        "bboxH": null,
+        "source": "xml_parse",
+        "createdAt": "2026-10-27T14:27:56.547Z"
+      },
+      {
+        "id": "6fe77b74-80ae-469e-8dd0-14bc46806d83",
+        "documentId": "69d4a280-909d-4c3a-b2fb-1a5fe1222587",
+        "fieldName": "issue_date",
+        "fieldValue": "2026-10-01",
+        "confidence": 1,
+        "bboxPage": null,
+        "bboxX": null,
+        "bboxY": null,
+        "bboxW": null,
+        "bboxH": null,
+        "source": "xml_parse",
+        "createdAt": "2026-10-27T14:27:56.555Z"
+      },
+      {
+        "id": "aba3bd4f-b009-428b-894e-a1c17e62bd91",
+        "documentId": "69d4a280-909d-4c3a-b2fb-1a5fe1222587",
+        "fieldName": "due_date",
+        "fieldValue": "2026-10-31",
+        "confidence": 1,
+        "bboxPage": null,
+        "bboxX": null,
+        "bboxY": null,
+        "bboxW": null,
+        "bboxH": null,
+        "source": "xml_parse",
+        "createdAt": "2026-10-27T14:27:56.560Z"
+      },
+      {
+        "id": "f52dfe81-0c3e-4b7d-bffb-1da12afad7c7",
+        "documentId": "69d4a280-909d-4c3a-b2fb-1a5fe1222587",
+        "fieldName": "vendor_name",
+        "fieldValue": "Globex GmbH",
+        "confidence": 1,
+        "bboxPage": null,
+        "bboxX": null,
+        "bboxY": null,
+        "bboxW": null,
+        "bboxH": null,
+        "source": "xml_parse",
+        "createdAt": "2026-10-27T14:27:56.565Z"
+      },
+      {
+        "id": "e1c3d819-732c-434e-8f76-11925a823255",
+        "documentId": "69d4a280-909d-4c3a-b2fb-1a5fe1222587",
+        "fieldName": "vendor_address",
+        "fieldValue": "Industriestr. 42 80331 München",
+        "confidence": 0.99,
+        "bboxPage": null,
+        "bboxX": null,
+        "bboxY": null,
+        "bboxW": null,
+        "bboxH": null,
+        "source": "xml_parse",
+        "createdAt": "2026-10-27T14:27:56.571Z"
+      },
+      {
+        "id": "e07fbed4-9e1e-4fcf-a223-445a2467c7b4",
+        "documentId": "69d4a280-909d-4c3a-b2fb-1a5fe1222587",
+        "fieldName": "vendor_vat_id",
+        "fieldValue": "DE123456789",
+        "confidence": 1,
+        "bboxPage": null,
+        "bboxX": null,
+        "bboxY": null,
+        "bboxW": null,
+        "bboxH": null,
+        "source": "xml_parse",
+        "createdAt": "2026-10-27T14:27:56.576Z"
+      },
+      {
+        "id": "c4eead44-cc39-4e40-8a66-99fe969eeabe",
+        "documentId": "69d4a280-909d-4c3a-b2fb-1a5fe1222587",
+        "fieldName": "subtotal",
+        "fieldValue": "2000.00",
+        "confidence": 1,
+        "bboxPage": null,
+        "bboxX": null,
+        "bboxY": null,
+        "bboxW": null,
+        "bboxH": null,
+        "source": "xml_parse",
+        "createdAt": "2026-10-27T14:27:56.584Z"
+      },
+      {
+        "id": "d41edd02-13d8-4f27-abb3-3219092b7d3d",
+        "documentId": "69d4a280-909d-4c3a-b2fb-1a5fe1222587",
+        "fieldName": "tax",
+        "fieldValue": "380.00",
+        "confidence": 1,
+        "bboxPage": null,
+        "bboxX": null,
+        "bboxY": null,
+        "bboxW": null,
+        "bboxH": null,
+        "source": "xml_parse",
+        "createdAt": "2026-10-27T14:27:56.590Z"
+      },
+      {
+        "id": "1b499661-38e8-44ec-b149-878379661337",
+        "documentId": "69d4a280-909d-4c3a-b2fb-1a5fe1222587",
+        "fieldName": "total",
+        "fieldValue": "2380.00",
+        "confidence": 1,
+        "bboxPage": null,
+        "bboxX": null,
+        "bboxY": null,
+        "bboxW": null,
+        "bboxH": null,
+        "source": "xml_parse",
+        "createdAt": "2026-10-27T14:27:56.596Z"
+      },
+      {
+        "id": "8617f34a-bc6a-450f-b56a-7544bbcbbaef",
+        "documentId": "69d4a280-909d-4c3a-b2fb-1a5fe1222587",
+        "fieldName": "currency",
+        "fieldValue": "EUR",
+        "confidence": 1,
+        "bboxPage": null,
+        "bboxX": null,
+        "bboxY": null,
+        "bboxW": null,
+        "bboxH": null,
+        "source": "xml_parse",
+        "createdAt": "2026-10-27T14:27:56.601Z"
+      },
+      {
+        "id": "f01e1c54-1447-4d07-83ca-ef06f4bad2b4",
+        "documentId": "69d4a280-909d-4c3a-b2fb-1a5fe1222587",
+        "fieldName": "payment_terms",
+        "fieldValue": "Net 30",
+        "confidence": 0.95,
+        "bboxPage": null,
+        "bboxX": null,
+        "bboxY": null,
+        "bboxW": null,
+        "bboxH": null,
+        "source": "xml_parse",
+        "createdAt": "2026-10-27T14:27:56.608Z"
+      }
+    ],
+    "rawTextReturned": false,
+    "extractionErrors": [],
+    "forensicsMetadata": [
+      {
+        "forensics": [],
+        "overallRisk": 0
+      }
+    ],
+    "originalFileStatus": 200,
+    "originalBytesMatch": true
+  }
+}
