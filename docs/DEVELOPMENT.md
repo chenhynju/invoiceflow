@@ -190,5 +190,5 @@ node scripts/saas-integration.cjs
 - 403：检查组织选择、有效成员、角色、WEB_URL/Origin、容量；不能通过删除组织条件来“修复”。
 - 切换组织后仍见旧数据：检查是否整页重载、Axios 是否发送新组织头、缓存 key 是否包含组织；不要共享跨租户缓存。
 - Prisma DLL EPERM：重新生成到项目自有 generated/client；不要停止用户无关进程或覆盖锁定引擎。
-- PDF/图片 error：当前无真实 OCR 是预期能力边界，不能开启 mock 把它包装成成功。
+- PDF/图片 error：见 [OCR 发布记录](OCR-RELEASE-2026-10-28.md)。本地 OCR 需要原生依赖和 OCR_PROVIDER=local；不能开启 mock 把错误包装成成功。
 - Public sample 哈希变化：保留旧清单与证据，审查上游版本后显式更新来源；不能悄悄接受变化。

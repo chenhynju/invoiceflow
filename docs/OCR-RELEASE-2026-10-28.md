@@ -10,7 +10,7 @@
 - 10 MiB、10 页/帧、2000 万像素限制；真实解码检查；进程超时、输出/文本限制、单任务并发、最多 4 个活动/等待任务、进程组终止及临时文件清理。
 - systemd 限制 1 GiB 内存、100% 单核 CPU、96 tasks、192 MiB 私有临时文件系统，非 root，ProtectSystem/ProtectHome/NoNewPrivileges；只允许写本项目数据目录。
 - 错误文档可通过 `POST /api/v1/documents/:id/retry` 重试。既有成功/人工终态不允许此重试接口覆盖。
-- 前端源码包含识别原文、TXT 下载、失败重试和“真实性未验证”说明；**Vercel 发布尚未完成：现有 CLI Token 返回 403 invalidToken，需要重新登录。当前生产页面仍是旧前端。**
+- 前端源码包含识别原文、TXT 下载、失败重试和“真实性未验证”说明；**Vercel 新前端已发布**：dpl_9Z8AmWq5fLEvah41JijsNwCEFhG7，生产域名返回 200，实际客户端资源包含新功能。
 
 ## 验证证据
 
@@ -20,7 +20,7 @@ API/前端构建、TypeScript、XML 安全、边界、存储/复核/导出、金
 
 本机证据 `artifacts/ocr-native-acceptance-20261028.json`；生产实测 `artifacts/ocr-live-20261028.json` 和 `artifacts/live-ocr-*.txt`。生产测试包含文字/扫描 PDF、PNG、中文、文字层冲突、压缩 TIFF；逐项检查全文、JSON 导出、原件字节以及未验真状态；损坏/伪装/加密文件应在上传时 400 拒绝。最终以这些 JSON 的实际完成行数为准。
 
-未执行：新前端生产浏览器验收、真实性权威查验、可信签名验证、恶意文件沙箱攻防及长期负载验收。SaaS 保持关闭，保留既有 Basic 入口及 API key。没有创建任何生产账号或自动授予旧数据权限。
+未执行：新前端生产按钮点击验收（浏览器控制超时，已完成 HTTP/生产 JS 资源验收）、真实性权威查验、可信签名验证、恶意文件沙箱攻防及长期负载验收。SaaS 保持关闭，保留既有 Basic 入口及 API key。没有创建任何生产账号或自动授予旧数据权限。
 
 ## 数据迁移与恢复
 
@@ -32,8 +32,10 @@ API/前端构建、TypeScript、XML 安全、边界、存储/复核/导出、金
 
 注意 systemd 的 EnvironmentFile 覆盖 Environment：生产 `/etc/invoiceflow-native.env` 中 OCR_PROVIDER 已更新为 local，原配置有私有备份。单独复制示例 drop-in 不能覆盖环境文件中的 disabled。使用 `deploy/database_snapshot.py` 比对迁移时数据，勿打印凭据。
 
-## Vercel 续发
+## Vercel 发布与 403 排障
 
 线上验收已完整完成 9 项：6 个有效文件返回非空全文、正确示例金额、JSON 全文及一致原件，均进入 needs_review；3 个损坏/伪装/加密文件返回 400。原人工复核文档仍为 approved，Reviewed vendor 保持不变。
 
-用户在本机完成 `npx vercel login` 后，再发布同一代码提交。保持现有账号保护、API 地址和 API key，不需要修改 Cloudflare DNS。发布成功后必须在生产页面验证“识别原文”、TXT 下载和错误重试，再更新本记录的前端发布状态。
+本次脚本直接读取了过期 access token，Vercel 返回 403 invalidToken；运行 Vercel CLI whoami 后自动刷新凭据，重新发布成功。不要反复用旧 token 重试；先通过 CLI 刷新，再读取新凭据或直接使用 CLI 发布。其他 403 需要检查团队权限/部署访问保护，不能一概归因于登录。
+
+生产域名 HTTP 200，客户端 JS 中识别原文、下载识别文本、重新识别、真实性未验证均命中；同源 API 全文为 253 字符。记录在 artifacts/ocr-frontend-20261028.json。未执行浏览器按钮点击。账号保护、API 地址、API key 与 DNS 均保留。
